@@ -67,3 +67,87 @@ Additionally, make sure that the following extensions are enabled in your PHP:
 - json (enabled by default - don't turn it off)
 - [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
 - [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+
+# UPP
+## Universal Project Platform
+
+Version : 1.0.0
+
+---
+
+# Overview
+
+UPP (Universal Project Platform) is an enterprise modular backend platform built using
+
+- PHP 8.5+
+- CodeIgniter 4
+- Composer
+- SQLite (Development)
+- MySQL (Production)
+- Bootstrap 5
+- REST APIs
+
+The objective of UPP is to become a reusable backend capable of powering multiple applications without rewriting the core architecture.
+
+Examples include
+
+- Project Marketplace
+- Blog CMS
+- AI Services
+- Download Portal
+- User Management
+- Subscription Platform
+- Learning Platform
+- Internal Admin Panel
+
+---
+
+# Architecture
+
+Browser
+
+↓
+
+Frontend (TextToolKit)
+
+↓
+
+REST APIs
+
+↓
+
+UPP
+
+↓
+
+Repository Layer
+
+↓
+
+Database Layer
+
+↓
+
+SQLite (Development)
+
+↓
+
+MySQL (Production)
+
+---
+
+# Design Principles
+
+The entire project follows
+
+- PSR-4 Autoloading
+- PSR-12 Coding Standards
+- SOLID Principles
+- Repository Pattern
+- Service Layer Pattern
+- Dependency Injection
+- Modular Development
+
+---
+
+# Directory Philosophy
