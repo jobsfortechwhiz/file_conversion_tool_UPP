@@ -16,7 +16,15 @@ $routes->group('api/v1', static function ($routes) {
     $routes->group('text', static function ($routes) {
 
     $routes->get('/', 'Api\Text\JsonController::index');
+      
+    $routes->options(
+    'json/format',
+    static function () {
 
+        return service('response');
+
+    }
+);
     $routes->post(
         'json/format',
         'Api\Text\JsonController::format'
