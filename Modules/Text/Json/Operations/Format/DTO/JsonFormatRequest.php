@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Text\Json\DTO;
+namespace App\Modules\Text\Json\Operations\Format\DTO;
 
 class JsonFormatRequest
 {
