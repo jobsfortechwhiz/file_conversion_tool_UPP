@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Processors\Text;
+namespace App\Operations\Text;
 
 use App\Engine\Core\AbstractProcessor;
 use App\Engine\Requests\ProcessingRequest;
