@@ -15,32 +15,40 @@ class JsonEscapeOperation
         $this->validator = new JsonEscapeValidator();
     }
 
-    public function execute(JsonEscapeRequest $request): JsonEscapeResult
-    {
-        $errors = $this->validator->validate($request->content);
+  public function execute(JsonEscapeRequest $request): JsonEscapeResult
+{
+    $content = trim($request->content);
 
-        if (! empty($errors)) {
-            return new JsonEscapeResult(
-                success: false,
-                escapedContent: '',
-                errors: $errors
-            );
-        }
-/*
-        $decoded = json_decode($request->content, true);
+    // Already escaped (idempotent)
+    if (str_contains($content, '\\"')) {
 
-        $Escapeted = json_encode(
-            $decoded,
-            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        return new JsonEscapeResult(
+            success: true,
+            escapedContent: $content,
+            errors: []
         );
-*/
-        $escaped = addslashes($request->content);
-      
 
-return new JsonEscapeResult(
-    true,
-    $escaped,
-    []
-);
     }
+
+    // Must be valid JSON before escaping
+    $errors = $this->validator->validate($content);
+
+    if (! empty($errors)) {
+
+        return new JsonEscapeResult(
+            success: false,
+            escapedContent: '',
+            errors: $errors
+        );
+
+    }
+
+    $escaped = addslashes($content);
+
+    return new JsonEscapeResult(
+        success: true,
+        escapedContent: $escaped,
+        errors: []
+    );
+}
 }

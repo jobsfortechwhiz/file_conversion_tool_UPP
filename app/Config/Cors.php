@@ -27,7 +27,7 @@ class Cors extends BaseConfig
   public array $default = [
 
     'allowedOrigins' => [
-        'http://10.131.97.61:8081',
+        'http://127.0.0.1:8081',
     ],
 
     'allowedOriginsPatterns' => [],

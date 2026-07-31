@@ -33,6 +33,7 @@ class JsonController extends BaseApiController
 public function format()
 {
     $payload = $this->request->getJSON(true);
+    log_message('debug', 'CONTENT LENGTH: ' . strlen($payload['content'] ?? ''));
 
     if (! is_array($payload)) {
         return $this->error(
@@ -41,15 +42,27 @@ public function format()
             ResponseInterface::HTTP_BAD_REQUEST
         );
     }
+    log_message('debug', 'RAW PAYLOAD: ' . json_encode($payload));
+log_message('debug', 'CONTENT RECEIVED: ' . $payload['content']);
+
+$content = (string) ($payload['content'] ?? '');
+
+log_message('debug', 'FIRST 100 CHARS');
+log_message('debug', substr($content, 0, 100));
+
+log_message('debug', 'LAST 100 CHARS');
+log_message('debug', substr($content, -100));
 
     $requestDto = new JsonFormatRequest(
         content: (string) ($payload['content'] ?? ''),
         indent: (int) ($payload['indent'] ?? 4)
     );
-
+ log_message('error', print_r($payload, true));
     $service = new JsonFormatService();
 
     $result = $service->format($requestDto);
+    log_message('debug', 'JSON BEFORE SERVICE:');
+log_message('debug', $requestDto->content);
 
     if (! $result->success) {
         return $this->error(
@@ -65,7 +78,7 @@ public function format()
         ],
         'JSON formatted successfully.'
     );
-}
+}   
 
 public function minify(): ResponseInterface
 {

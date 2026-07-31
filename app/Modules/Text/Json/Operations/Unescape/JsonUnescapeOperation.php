@@ -15,27 +15,49 @@ class JsonUnescapeOperation
         $this->validator = new JsonUnescapeValidator();
     }
 
-    public function execute(JsonUnescapeRequest $request): JsonUnescapeResult
-    {
-        $unescaped = stripslashes($request->content);
+ public function execute(JsonUnescapeRequest $request): JsonUnescapeResult
+{
+    $content = trim($request->content);
 
-$errors = $this->validator->validate($unescaped);
+    /*
+     * Already normal JSON
+     * (idempotent)
+     */
 
-if (!empty($errors)) {
+    $normalErrors = $this->validator->validate($content);
 
-    return new JsonUnescapeResult(
-        false,
-        '',
-        $errors
-    );
+    if (empty($normalErrors)) {
 
-}
-return new JsonUnescapeResult(
-    true,
-    $unescaped,
-    []
-);
-
+        return new JsonUnescapeResult(
+            success: true,
+            UnescapedContent: $content,
+            errors: []
+        );
 
     }
+
+    /*
+     * Try unescaping
+     */
+
+    $unescaped = stripslashes($content);
+
+    $errors = $this->validator->validate($unescaped);
+
+    if (! empty($errors)) {
+
+        return new JsonUnescapeResult(
+            success: false,
+            UnescapedContent: '',
+            errors: $errors
+        );
+
+    }
+
+    return new JsonUnescapeResult(
+        success: true,
+        UnescapedContent: $unescaped,
+        errors: []
+    );
+}
 }
