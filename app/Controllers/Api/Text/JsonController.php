@@ -8,7 +8,8 @@ use App\Modules\Text\Json\Operations\Format\Services\JsonFormatService;
 use CodeIgniter\HTTP\ResponseInterface;
 use App\Modules\Text\Json\Operations\Minify\DTO\JsonMinifyRequest;
 use App\Modules\Text\Json\Operations\Minify\Services\JsonMinifyService;
-
+use App\Modules\Text\Json\Operations\Validate\DTO\JsonValidateRequest;
+use App\Modules\Text\Json\Operations\Validate\Services\JsonValidateService;
 class JsonController extends BaseApiController
 {
     /**
@@ -76,18 +77,50 @@ public function minify(): ResponseInterface
 
 if (!$result->success) {
 
-    return $this->failValidation(
-        $result->errors,
-        'Invalid JSON.'
-    );
+    return $this->error(
+    'Invalid JSON.',
+    $result->errors,
+    ResponseInterface::HTTP_UNPROCESSABLE_ENTITY
+);
 
 }
 
 return $this->success(
     [
         'minifiedContent' => $result->minifiedContent
+        
     ],
     'JSON minified successfully.'
+);
+}
+
+public function validateJson(): ResponseInterface
+{
+    $payload = $this->request->getJSON(true);
+
+    $request = new JsonValidateRequest(
+    $payload['content'] ?? ''
+);
+
+$service = new JsonValidateService();
+
+$result = $service->validate($request);
+
+if (!$result->success) {
+
+    return $this->error(
+    'Invalid JSON.',
+    $result->errors,
+    ResponseInterface::HTTP_UNPROCESSABLE_ENTITY
+);
+
+}
+
+return $this->success(
+    [
+        'isValid' => true
+    ],
+    'JSON is valid.'
 );
 }
 }

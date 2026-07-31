@@ -31,6 +31,18 @@ $routes->group('api/v1', static function ($routes) {
             'Api\Text\JsonController::minify'
         );
 
+        $routes->options(
+    'json/validate',
+    static function () {
+        return service('response');
+    }
+);
+
+$routes->post(
+    'json/validate',
+    'Api\Text\JsonController::validateJson'
+);
+
     });
 
 });
