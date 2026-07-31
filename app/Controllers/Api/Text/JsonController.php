@@ -6,6 +6,8 @@ use App\Controllers\Api\BaseApiController;
 use App\Modules\Text\Json\Operations\Format\DTO\JsonFormatRequest;
 use App\Modules\Text\Json\Operations\Format\Services\JsonFormatService;
 use CodeIgniter\HTTP\ResponseInterface;
+use App\Modules\Text\Json\Operations\Minify\DTO\JsonMinifyRequest;
+use App\Modules\Text\Json\Operations\Minify\Services\JsonMinifyService;
 
 class JsonController extends BaseApiController
 {
@@ -58,5 +60,34 @@ public function format()
         ],
         'JSON formatted successfully.'
     );
+}
+
+public function minify(): ResponseInterface
+{
+    $payload = $this->request->getJSON(true);
+
+    $request = new JsonMinifyRequest(
+        $payload['content'] ?? ''
+    );
+
+    $service = new JsonMinifyService();
+
+    $result = $service->minify($request);
+
+if (!$result->success) {
+
+    return $this->failValidation(
+        $result->errors,
+        'Invalid JSON.'
+    );
+
+}
+
+return $this->success(
+    [
+        'minifiedContent' => $result->minifiedContent
+    ],
+    'JSON minified successfully.'
+);
 }
 }
