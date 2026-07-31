@@ -6,7 +6,7 @@ use App\Modules\Text\Json\Operations\Minify\DTO\JsonMinifyRequest;
 use App\Modules\Text\Json\Operations\Minify\DTO\JsonMinifyResult;
 use App\Modules\Text\Json\Operations\Minify\Validators\JsonMinifyValidator;
 
-class JsonMinifyOperation
+class JsonMinifyOperation 
 {
   private JsonMinifyValidator $validator;
 

@@ -6,7 +6,7 @@ use App\Modules\Text\Json\Operations\Validate\DTO\JsonValidateRequest;
 use App\Modules\Text\Json\Operations\Validate\DTO\JsonValidateResult;
 use App\Modules\Text\Json\Operations\Validate\Validators\JsonValidateValidator;
 
-class JsonValidateOperation
+class JsonValidateOperation 
 {
   private JsonValidateValidator $validator;
 

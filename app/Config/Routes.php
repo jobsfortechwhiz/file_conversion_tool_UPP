@@ -43,6 +43,29 @@ $routes->post(
     'Api\Text\JsonController::validateJson'
 );
 
+ $routes->options(
+    'json/escape',
+    static function () {
+        return service('response');
+    }
+);
+
+$routes->post(
+    'json/escape',
+    'Api\Text\JsonController::escapeJson'
+);
+
+$routes->options(
+    'json/unescape',
+    static function () {
+        return service('response');
+    }
+);
+
+$routes->post(
+    'json/unescape',
+    'Api\Text\JsonController::UnescapeJson'
+);
     });
 
 });

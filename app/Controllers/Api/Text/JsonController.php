@@ -10,6 +10,10 @@ use App\Modules\Text\Json\Operations\Minify\DTO\JsonMinifyRequest;
 use App\Modules\Text\Json\Operations\Minify\Services\JsonMinifyService;
 use App\Modules\Text\Json\Operations\Validate\DTO\JsonValidateRequest;
 use App\Modules\Text\Json\Operations\Validate\Services\JsonValidateService;
+use App\Modules\Text\Json\Operations\Escape\DTO\JsonEscapeRequest;
+use App\Modules\Text\Json\Operations\Escape\Services\JsonEscapeService;
+use App\Modules\Text\Json\Operations\Unescape\DTO\JsonUnescapeRequest;
+use App\Modules\Text\Json\Operations\Unescape\Services\JsonUnescapeService;
 class JsonController extends BaseApiController
 {
     /**
@@ -123,4 +127,65 @@ return $this->success(
     'JSON is valid.'
 );
 }
+
+public function escapeJson(): ResponseInterface
+{
+    $payload = $this->request->getJSON(true);
+
+    $request = new JsonEscapeRequest(
+    $payload['content'] ?? ''
+);
+
+$service = new JsonEscapeService();
+
+$result = $service->escape($request);
+
+if (!$result->success) {
+
+    return $this->error(
+        'Invalid JSON.',
+        $result->errors,
+        ResponseInterface::HTTP_UNPROCESSABLE_ENTITY
+    );
+
+}
+
+return $this->success(
+    [
+        'escapedContent' => $result->escapedContent
+    ],
+    'JSON escaped successfully.'
+);
+}
+
+public function UnescapeJson(): ResponseInterface
+{
+    $payload = $this->request->getJSON(true);
+
+$request = new JsonUnescapeRequest(
+    $payload['content'] ?? ''
+);
+
+$service = new JsonUnescapeService();
+
+$result = $service->Unescape($request);
+
+if (!$result->success) {
+
+    return $this->error(
+        'Invalid JSON.',
+        $result->errors,
+        ResponseInterface::HTTP_UNPROCESSABLE_ENTITY
+    );
+
+}
+
+return $this->success(
+    [
+        'UnescapedContent' => $result->UnescapedContent
+    ],
+    'JSON unescaped successfully.'
+);
+}
+
 }

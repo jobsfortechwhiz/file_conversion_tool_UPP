@@ -6,7 +6,7 @@ use App\Modules\Text\Json\Operations\Format\DTO\JsonFormatRequest;
 use App\Modules\Text\Json\Operations\Format\DTO\JsonFormatResult;
 use App\Modules\Text\Json\Operations\Format\Validators\JsonFormatValidator;
 
-class JsonFormatOperation
+class JsonFormatOperation 
 {
     private JsonFormatValidator $validator;
 
