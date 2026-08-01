@@ -14,6 +14,35 @@ use App\Modules\Text\Json\Operations\Escape\DTO\JsonEscapeRequest;
 use App\Modules\Text\Json\Operations\Escape\Services\JsonEscapeService;
 use App\Modules\Text\Json\Operations\Unescape\DTO\JsonUnescapeRequest;
 use App\Modules\Text\Json\Operations\Unescape\Services\JsonUnescapeService;
+use App\Modules\Text\Json\Operations\Flatten\DTO\JsonFlattenRequest;
+use App\Modules\Text\Json\Operations\Flatten\Services\JsonFlattenService;
+use App\Modules\Text\Json\Operations\Unflatten\DTO\JsonUnflattenRequest;
+use App\Modules\Text\Json\Operations\Unflatten\Services\JsonUnflattenService;
+use App\Modules\Text\Json\Operations\JsonToCsv\DTO\JsonToCsvRequest;
+
+use App\Modules\Text\Json\Operations\JsonToCsv\Services\JsonToCsvService;
+
+use App\Modules\Text\Json\Operations\CsvToJson\DTO\CsvToJsonRequest;
+use App\Modules\Text\Json\Operations\CsvToJson\Services\CsvToJsonService;
+
+use App\Modules\Text\Json\Operations\JsonDiff\DTO\JsonDiffRequest;
+use App\Modules\Text\Json\Operations\JsonDiff\Services\JsonDiffService;
+use App\Modules\Text\Json\Operations\JsonPatch\DTO\JsonPatchRequest;
+use App\Modules\Text\Json\Operations\JsonPatch\Services\JsonPatchService;
+
+use App\Modules\Text\Json\Operations\JsonMergePatch\DTO\JsonMergePatchRequest;
+
+use App\Modules\Text\Json\Operations\JsonMergePatch\Services\JsonMergePatchService;
+
+use App\Modules\Text\Json\Operations\SortKeys\DTO\JsonSortKeysRequest;
+use App\Modules\Text\Json\Operations\SortKeys\Services\JsonSortKeysService;
+use App\Modules\Text\Json\Operations\RemoveDuplicateKeys\DTO\JsonRemoveDuplicateKeysRequest;
+use App\Modules\Text\Json\Operations\RemoveDuplicateKeys\Services\JsonRemoveDuplicateKeysService;
+
+use App\Modules\Text\Json\Operations\JsonMerge\DTO\JsonMergeRequest;
+
+use App\Modules\Text\Json\Operations\JsonMerge\Services\JsonMergeService;
+
 class JsonController extends BaseApiController
 {
     /**
@@ -30,6 +59,380 @@ class JsonController extends BaseApiController
     /**
      * Format JSON
      */
+    public function merge()
+{
+    $payload =
+    $this->request->getJSON(true);
+
+    $requestDto =
+    new JsonMergeRequest(
+
+        leftContent:
+        $payload['leftContent'] ?? '',
+
+        rightContent:
+        $payload['rightContent'] ?? ''
+
+    );
+
+    $service =
+    new JsonMergeService();
+
+    $result =
+    $service->merge(
+        $requestDto
+    );
+
+    if (!$result->success) {
+
+        return $this->error(
+            "Merge failed.",
+            $result->errors
+        );
+
+    }
+
+    return $this->success(
+    
+        [
+
+            'mergedContent' =>
+                $result->mergedContent,
+
+            'summary' =>
+                $result->summary
+
+        ],
+
+        "Merged successfully."
+
+    );
+}
+public function mergePatch()
+{
+
+    $payload =
+
+        $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+
+            'Request body must be valid JSON.',
+
+            [],
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    $requestDto =
+
+        new JsonMergePatchRequest(
+
+            leftContent:
+
+                (string)($payload['leftContent'] ?? ''),
+
+            rightContent:
+
+                (string)($payload['rightContent'] ?? '')
+
+        );
+
+    $service =
+
+        new JsonMergePatchService();
+
+    $result =
+
+        $service->generate(
+
+            $requestDto
+
+        );
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            'Merge Patch generation failed.',
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            'patch' => $result->patch,
+
+        'summary' => $result->summary
+
+        ],
+
+        'Merge Patch generated successfully.'
+
+    );
+
+}
+    public function patch()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new JsonPatchRequest(
+
+        leftContent: (string)($payload['leftContent'] ?? ''),
+
+        rightContent: (string)($payload['rightContent'] ?? '')
+
+    );
+
+    $service = new JsonPatchService();
+
+    $result = $service->generate($requestDto);
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            'Patch generation failed.',
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+           'patch' => $result->patch,
+
+        'summary' => $result->summary
+
+        ],
+
+        'Patch generated successfully.'
+
+    );
+}
+public function diff()
+{
+    $payload =
+
+        $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+
+            'Request body must be valid JSON.',
+
+            [],
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    $requestDto =
+
+        new JsonDiffRequest(
+
+            leftContent:
+
+                (string)($payload['leftContent'] ?? ''),
+
+            rightContent:
+
+                (string)($payload['rightContent'] ?? '')
+
+        );
+
+    $service =
+
+        new JsonDiffService();
+
+    $result =
+
+        $service->compare($requestDto);
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            'JSON comparison failed.',
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            'differences' =>
+
+                $result->differences,
+    
+
+        'summary' => $result->summary
+
+        ],
+
+        'JSON compared successfully.'
+
+    );
+}
+public function csvToJson()
+{
+    $payload =
+
+        $this->request
+
+            ->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+
+            'Request body must be valid JSON.',
+
+            [],
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    $requestDto =
+
+        new CsvToJsonRequest(
+
+            content:
+
+                (string)
+
+                ($payload['content'] ?? '')
+
+        );
+
+    $service =
+
+        new CsvToJsonService();
+
+    $result =
+
+        $service
+
+            ->convert($requestDto);
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            'CSV conversion failed.',
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            'jsonContent'=>
+
+                $result->jsonContent
+
+        ],
+
+        'CSV converted successfully.'
+
+    );
+}
+ public function jsonToCsv()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new JsonToCsvRequest(
+
+        content: (string) ($payload['content'] ?? '')
+
+    );
+
+    $service = new JsonToCsvService();
+
+    $result = $service->convert($requestDto);
+
+    if (! $result->success) {
+
+        return $this->error(
+
+            'JSON to CSV conversion failed.',
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            'csvContent' => $result->csvContent
+
+        ],
+
+        'JSON converted to CSV successfully.'
+
+    );
+}
 public function format()
 {
     $payload = $this->request->getJSON(true);
@@ -77,6 +480,203 @@ log_message('debug', $requestDto->content);
             'formattedContent' => $result->formattedContent
         ],
         'JSON formatted successfully.'
+    );
+}   
+
+public function removeDuplicateKeys()
+{
+    $payload = $this->request->getJSON(true);
+
+    $requestDto = new JsonRemoveDuplicateKeysRequest(
+
+        content: (string)($payload['content'] ?? '')
+
+    );
+
+    $service = new JsonRemoveDuplicateKeysService();
+
+    $result = $service->removeDuplicateKeys($requestDto);
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            'Duplicate key removal failed.',
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            'cleanedContent' =>
+
+                $result->cleanedContent
+
+        ],
+
+        'Duplicate keys removed successfully.'
+
+    );
+}
+
+public function flatten()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new JsonFlattenRequest(
+
+        content: (string)($payload['content'] ?? '')
+
+    );
+
+    $service = new JsonFlattenService();
+
+    $result = $service->flatten($requestDto);
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            'JSON flattening failed.',
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            'flattenedContent' =>
+
+                $result->flattenedContent
+
+        ],
+
+        'JSON flattened successfully.'
+
+    );
+}
+public function unflatten()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new JsonUnflattenRequest(
+
+        content: (string)($payload['content'] ?? '')
+
+    );
+
+    $service = new JsonUnflattenService();
+
+    $result = $service->Unflatten($requestDto);
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            'JSON unflattening failed.',
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            'unflattenedContent' =>
+
+                $result->unflattenedContent
+
+        ],
+
+        'JSON unflattened successfully.'
+
+    );
+}
+public function sortKeys()
+{
+    $payload = $this->request->getJSON(true);
+    log_message('debug', 'CONTENT LENGTH: ' . strlen($payload['content'] ?? ''));
+
+    if (! is_array($payload)) {
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+    log_message('debug', 'RAW PAYLOAD: ' . json_encode($payload));
+log_message('debug', 'CONTENT RECEIVED: ' . $payload['content']);
+
+$content = (string) ($payload['content'] ?? '');
+
+log_message('debug', 'FIRST 100 CHARS');
+log_message('debug', substr($content, 0, 100));
+
+log_message('debug', 'LAST 100 CHARS');
+log_message('debug', substr($content, -100));
+
+    $requestDto = new JsonSortKeysRequest(
+        content: (string) ($payload['content'] ?? ''),
+        indent: (int) ($payload['indent'] ?? 4)
+    );
+ log_message('error', print_r($payload, true));
+    $service = new JsonSortKeysService();
+
+    $result = $service->sortKeys($requestDto);
+    log_message('debug', 'JSON BEFORE SERVICE:');
+log_message('debug', $requestDto->content);
+
+    if (! $result->success) {
+        return $this->error(
+            'JSON formatting failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+
+    return $this->success(
+        [
+             'sortedContent' => $result->sortedContent
+        ],
+        'JSON sorted successfully.'
     );
 }   
 

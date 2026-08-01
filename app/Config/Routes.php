@@ -66,7 +66,143 @@ $routes->post(
     'json/unescape',
     'Api\Text\JsonController::UnescapeJson'
 );
-    });
+
+$routes->options('json/sort-keys', static function () {
+    return service('response');
+});
+
+$routes->post(
+    'json/sort-keys',
+    'Api\Text\JsonController::sortKeys'
+);
+
+$routes->options('json/remove-duplicate-keys', static function () {
+    return service('response');
+});
+
+$routes->post(
+    'json/remove-duplicate-keys',
+    'Api\Text\JsonController::removeDuplicateKeys'
+);
+
+$routes->options(
+    'json/flatten',
+    static function () {
+        return service('response');
+    }
+);
+
+$routes->post(
+
+    'json/flatten',
+
+    'Api\Text\JsonController::flatten'
+
+);
+
+$routes->options(
+    'json/unflatten',
+    static function () {
+        return service('response');
+    }
+);
+
+$routes->post(
+    'json/unflatten',
+    'Api\Text\JsonController::unflatten'
+);
+   
+$routes->options(
+'json/json-to-csv',
+static function(){
+
+return service('response');
+
+});
+
+$routes->post(
+
+'json/json-to-csv',
+
+'Api\Text\JsonController::jsonToCsv'
+
+);
+
+$routes->options(
+    'json/csv-to-json',
+    static function () {
+        return service('response');
+    }
+);
+
+$routes->post(
+    'json/csv-to-json',
+    'Api\Text\JsonController::csvToJson'
+);
+
+$routes->options(
+'json/diff',
+static fn()=>service('response')
+);
+
+$routes->post(
+
+'json/diff',
+
+'Api\Text\JsonController::diff'
+
+);
+
+$routes->options(
+    'json/diff',
+    static fn() => service('response')
+);
+
+$routes->post(
+    'json/diff',
+    'Api\Text\JsonController::diff'
+);
+
+$routes->options(
+'json/patch',
+static fn()=>service('response')
+);
+
+$routes->post(
+
+'json/patch',
+
+'Api\Text\JsonController::patch'
+
+);
+
+$routes->options(
+
+    'json/merge-patch',
+
+    static fn()=>service('response')
+
+);
+
+$routes->post(
+
+    'json/merge-patch',
+
+    'Api\Text\JsonController::mergePatch'
+
+);
+$routes->options(
+
+    'json/merge',
+
+    static fn()=>service('response')
+
+);
+$routes->post(
+    'json/merge',
+    'Api\Text\JsonController::merge'
+);
+});
 
 });
 
