@@ -202,6 +202,24 @@ $routes->post(
     'json/merge',
     'Api\Text\JsonController::merge'
 );
+$routes->options(
+    'json/json-to-xml',
+    static fn() => service('response')
+);
+
+$routes->options(
+    'json/xml-to-json',
+    static fn() => service('response')
+);
+$routes->post(
+    'json/json-to-xml',
+    'Api\Text\JsonController::jsonToXml'
+);
+
+$routes->post(
+    'json/xml-to-json',
+    'Api\Text\JsonController::xmlToJson'
+);
 });
 
 });

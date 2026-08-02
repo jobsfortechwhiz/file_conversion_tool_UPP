@@ -38,7 +38,11 @@ use App\Modules\Text\Json\Operations\SortKeys\DTO\JsonSortKeysRequest;
 use App\Modules\Text\Json\Operations\SortKeys\Services\JsonSortKeysService;
 use App\Modules\Text\Json\Operations\RemoveDuplicateKeys\DTO\JsonRemoveDuplicateKeysRequest;
 use App\Modules\Text\Json\Operations\RemoveDuplicateKeys\Services\JsonRemoveDuplicateKeysService;
+use App\Modules\Text\Json\Operations\JsonToXml\JsonToXmlOperation;
+use App\Modules\Text\Json\Operations\JsonToXml\DTO\JsonToXmlRequest;
 
+use App\Modules\Text\Json\Operations\XmlToJson\XmlToJsonOperation;
+use App\Modules\Text\Json\Operations\XmlToJson\DTO\XmlToJsonRequest;
 use App\Modules\Text\Json\Operations\JsonMerge\DTO\JsonMergeRequest;
 
 use App\Modules\Text\Json\Operations\JsonMerge\Services\JsonMergeService;
@@ -801,4 +805,74 @@ return $this->success(
 );
 }
 
+public function jsonToXml()
+{
+    $payload = $this->request->getJSON(true);
+
+    $requestDto = new JsonToXmlRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+    $operation = new JsonToXmlOperation();
+
+    $result = $operation->execute($requestDto);
+
+    if (!$result->success) {
+
+        return $this->error(
+            'JSON conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    return $this->success(
+        [
+            'xmlContent' => $result->xmlContent
+        ],
+        'JSON converted successfully.'
+    );
+}
+
+public function xmlToJson()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new XmlToJsonRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new XmlToJsonOperation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'XML conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    return $this->success(
+        [
+            'jsonContent' => $result->jsonContent
+        ],
+        'XML converted successfully.'
+    );
+}
 }
