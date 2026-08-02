@@ -220,6 +220,52 @@ $routes->post(
     'json/xml-to-json',
     'Api\Text\JsonController::xmlToJson'
 );
+
+$routes->post(
+'json/json-to-yaml',
+'Api\Text\JsonController::jsonToYaml'
+);
+
+$routes->post(
+'json/yaml-to-json',
+'Api\Text\JsonController::yamlToJson'
+);
+
+$routes->post(
+'json/json-to-java-class',
+'Api\Text\JsonController::jsonToJavaClass'
+);
+
+$routes->options(
+'json/json-to-yaml',
+static fn()=>service('response')
+);
+
+$routes->options(
+'json/yaml-to-json',
+static fn()=>service('response')
+);
+
+$routes->options(
+'json/json-to-java-class',
+static fn()=>service('response')
+);
+
+$routes->options(
+
+'json/java-class-to-json',
+
+static fn()=>service('response')
+
+);
+
+$routes->post(
+
+'json/java-class-to-json',
+
+'Api\Text\JsonController::javaClassToJson'
+
+);
 });
 
 });

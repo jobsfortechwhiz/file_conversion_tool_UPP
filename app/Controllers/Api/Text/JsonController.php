@@ -46,7 +46,17 @@ use App\Modules\Text\Json\Operations\XmlToJson\DTO\XmlToJsonRequest;
 use App\Modules\Text\Json\Operations\JsonMerge\DTO\JsonMergeRequest;
 
 use App\Modules\Text\Json\Operations\JsonMerge\Services\JsonMergeService;
+use App\Modules\Text\Json\Operations\JsonToYaml\DTO\JsonToYamlRequest;
+use App\Modules\Text\Json\Operations\JsonToYaml\JsonToYamlOperation;
 
+use App\Modules\Text\Json\Operations\YamlToJson\DTO\YamlToJsonRequest;
+use App\Modules\Text\Json\Operations\YamlToJson\YamlToJsonOperation;
+
+use App\Modules\Text\Json\Operations\JsonToJavaClass\DTO\JsonToJavaClassRequest;
+use App\Modules\Text\Json\Operations\JsonToJavaClass\JsonToJavaClassOperation;
+
+use App\Modules\Text\Json\Operations\JavaClassToJson\DTO\JavaClassToJsonRequest;
+use App\Modules\Text\Json\Operations\JavaClassToJson\JavaClassToJsonOperation;
 class JsonController extends BaseApiController
 {
     /**
@@ -873,6 +883,178 @@ $result = $operation->execute($requestDto);
             'jsonContent' => $result->jsonContent
         ],
         'XML converted successfully.'
+    );
+}
+
+public function jsonToYaml()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new jsonToYamlRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new jsonToYamlOperation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'json conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    return $this->success(
+        [
+             "yamlContent"=>$result->yamlContent
+        ],
+        'converted to yaml successfully.'
+    );
+}
+
+public function yamlToJson()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new yamlToJsonRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new yamlToJsonOperation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'json conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    return $this->success(
+        [
+            'jsonContent' => $result->jsonContent
+        ],
+        'converted to Json successfully.'
+    );
+}
+
+public function jsonToJavaClass()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new jsonToJavaClassRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new jsonToJavaClassOperation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'XML conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    return $this->success(
+        [
+            "javaCode"=>$result->javaCode
+        ],
+        'converted to java successfully.'
+    );
+}
+
+public function javaClassToJson()
+{
+    $payload =
+
+        $this->request->getJSON(true);
+
+    $requestDto =
+
+        new JavaClassToJsonRequest(
+
+            content:(string)($payload['content'] ?? '')
+
+        );
+
+    $operation =
+
+        new JavaClassToJsonOperation();
+
+    $result =
+
+        $operation->execute($requestDto);
+
+    if(!$result->success){
+
+        return $this->error(
+
+            "Conversion failed.",
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            "jsonContent"=>$result->jsonContent
+
+        ],
+
+        "Java converted successfully."
+
     );
 }
 }
