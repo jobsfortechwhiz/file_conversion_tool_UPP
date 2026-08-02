@@ -73,9 +73,9 @@ $differences = $diffHelper->compare(
     $summaryHelper =
 new SummaryHelper();
 
-$summary =
-$summaryHelper->buildSummary(
-    $differences
+$summary = $summaryHelper->buildSummary(
+    'mergePatch',
+    $MergePatch
 );
     return new JsonMergePatchResult(
 

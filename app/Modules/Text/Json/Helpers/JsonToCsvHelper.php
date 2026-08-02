@@ -12,11 +12,11 @@ class JsonToCsvHelper
         into array of objects
         */
 
-        if ($this->isAssociative($data)) {
+if ($this->isAssociative($data)) {
 
-            $data = [$data];
+    $data = [$data];
 
-        }
+}
 
         /*
         Nothing to convert
@@ -28,6 +28,17 @@ class JsonToCsvHelper
 
         }
 
+        foreach ($data as $row) {
+
+    if (!is_array($row)) {
+
+        throw new \RuntimeException(
+            'CSV conversion requires an array of JSON objects.'
+        );
+
+    }
+
+}
         $rows = [];
 
         foreach ($data as $row) {
@@ -53,23 +64,21 @@ class JsonToCsvHelper
     -------------------------
     */
 
-    $headers = [];
+  $headers = [];
 
-    foreach ($rows as $row) {
+foreach ($rows as $row) {
 
-        $headers = array_merge(
+    foreach (array_keys($row) as $key) {
 
-            $headers,
+        if (!in_array($key, $headers, true)) {
 
-            array_keys($row)
+            $headers[] = $key;
 
-        );
+        }
 
     }
 
-    $headers = array_unique($headers);
-
-    sort($headers);
+}
 
     /*
     -------------------------
@@ -107,13 +116,15 @@ class JsonToCsvHelper
 
         foreach ($headers as $header) {
 
-            $line[] =
+            $value = $row[$header] ?? '';
 
-                $row[$header]
+if (is_array($value)) {
 
-                ??
+    $value = json_encode($value);
 
-                '';
+}
+
+$line[] = $value;
 
         }
 
@@ -129,7 +140,11 @@ class JsonToCsvHelper
 
     rewind($stream);
 
-    return stream_get_contents($stream);
+$content = stream_get_contents($stream);
+
+fclose($stream);
+
+return $content;
 }
 
     private function isAssociative(array $array): bool

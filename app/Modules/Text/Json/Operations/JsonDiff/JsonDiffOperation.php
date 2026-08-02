@@ -71,13 +71,12 @@ public function execute(
 
     );
 
-    $summaryHelper = new SummaryHelper();
+   $summaryHelper = new SummaryHelper();
 
-$summary =
-$summaryHelper->buildSummary(
+$summary = $summaryHelper->buildSummary(
+    'diff',
     $differences
 );
-
     return new JsonDiffResult(
 
         true,

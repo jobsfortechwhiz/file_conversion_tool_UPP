@@ -66,23 +66,13 @@ $left,
 $right
 );
 
-$summaryHelper =
-new SummaryHelper();
 
-$summary =
-$summaryHelper->buildSummary(
-$differences
-);
+$mergeHelper = new JsonMergeHelper();
 
-$helper = new JsonMergeHelper();
+$merged = $mergeHelper->merge($left, $right);
 
-$mergedArray = $helper->merge(
-    $left,
-    $right
-);
-
-$mergedJson = json_encode(
-    $mergedArray,
+$mergedContent = json_encode(
+    $merged,
     JSON_PRETTY_PRINT
     | JSON_UNESCAPED_UNICODE
     | JSON_UNESCAPED_SLASHES
@@ -92,15 +82,14 @@ $summaryHelper = new SummaryHelper();
 
 $summary = $summaryHelper->buildSummary(
     'merge',
-    $mergedArray
+    $merged
 );
 
 return new JsonMergeResult(
     true,
-    $mergedJson,
+    $mergedContent,
     $summary,
     []
 );
-
 }
 }

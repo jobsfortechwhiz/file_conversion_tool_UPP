@@ -75,12 +75,7 @@ $differences = $diffHelper->compare(
     $right
 );
 
-$summaryHelper = new SummaryHelper();
 
-$summary =
-$summaryHelper->buildSummary(
-    $differences
-);
 /*
 Build RFC6902 Patch
 */
@@ -90,7 +85,12 @@ $patchHelper = new JsonPatchHelper();
 $patch = $patchHelper->build(
     $differences
 );
+$summaryHelper = new SummaryHelper();
 
+$summary = $summaryHelper->buildSummary(
+    'patch',
+    $patch
+);
     return new JsonPatchResult(
 
         true,

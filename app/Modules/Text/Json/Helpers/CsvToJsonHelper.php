@@ -52,13 +52,13 @@ class CsvToJsonHelper
 
             foreach ($headers as $index => $header) {
 
-                $row[$header] =
+               $row[$header] =
 
-                    $values[$index]
+    $this->castValue(
 
-                    ??
+        $values[$index] ?? ''
 
-                    '';
+    );
 
             }
 
@@ -68,4 +68,65 @@ class CsvToJsonHelper
 
         return $result;
     }
+
+    private function castValue(string $value): mixed
+{
+    $value = trim($value);
+
+    if ($value === '') {
+
+        return '';
+
+    }
+
+    if (is_numeric($value)) {
+
+        return str_contains($value, '.')
+
+            ? (float)$value
+
+            : (int)$value;
+
+    }
+
+    if (strcasecmp($value, 'true') === 0) {
+
+        return true;
+
+    }
+
+    if (strcasecmp($value, 'false') === 0) {
+
+        return false;
+
+    }
+
+    if (strcasecmp($value, 'null') === 0) {
+
+        return null;
+
+    }
+
+    if (
+
+        str_starts_with($value, '[')
+
+        ||
+
+        str_starts_with($value, '{')
+
+    ) {
+
+        $decoded = json_decode($value, true);
+
+        if (json_last_error() === JSON_ERROR_NONE) {
+
+            return $decoded;
+
+        }
+
+    }
+
+    return $value;
+}
 }

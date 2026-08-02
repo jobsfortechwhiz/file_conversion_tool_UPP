@@ -3,6 +3,7 @@
 namespace App\Modules\Text\Json\Operations\JsonToCsv;
 
 use App\Modules\Text\Json\Helpers\JsonToCsvHelper;
+use App\Modules\Text\Json\Helpers\JsonValidatorHelper;
 
 use App\Modules\Text\Json\Operations\JsonToCsv\DTO\JsonToCsvRequest;
 use App\Modules\Text\Json\Operations\JsonToCsv\DTO\JsonToCsvResult;
@@ -51,6 +52,13 @@ class JsonToCsvOperation
 
     );
 
+    if (!is_array($decoded)) {
+
+    return error(
+        "JSON root must be an array."
+    );
+
+}
     $helper =
 
         new JsonToCsvHelper();
