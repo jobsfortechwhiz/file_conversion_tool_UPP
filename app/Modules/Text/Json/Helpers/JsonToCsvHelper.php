@@ -5,6 +5,133 @@ namespace App\Modules\Text\Json\Helpers;
 
 class JsonToCsvHelper
 {
+    private function normalizeData(array $data): array
+{
+    /*
+    Case 1
+    Root itself is an array of objects
+    */
+
+    if (!$this->isAssociative($data)) {
+
+        return $data;
+
+    }
+
+    /*
+    Case 2
+    Find first nested indexed array
+    */
+
+    $array = $this->findFirstIndexedArray($data);
+
+    if ($array !== null) {
+
+        return $array;
+
+    }
+
+    /*
+    Case 3
+    Find sibling associative objects
+    */
+
+    $objects = $this->findSiblingObjects($data);
+
+    if ($objects !== null) {
+
+        return $objects;
+
+    }
+
+    /*
+    Case 4
+    Single object
+    */
+
+    return [$data];
+}
+
+private function findFirstIndexedArray(array $data): ?array
+{
+    foreach ($data as $value) {
+
+        if (!is_array($value)) {
+
+            continue;
+
+        }
+
+        if (!$this->isAssociative($value)) {
+
+            return $value;
+
+        }
+
+        $result = $this->findFirstIndexedArray($value);
+
+        if ($result !== null) {
+
+            return $result;
+
+        }
+
+    }
+
+    return null;
+}
+
+private function findSiblingObjects(array $data): ?array
+{
+    $objects = [];
+
+    foreach ($data as $value) {
+
+        if (!is_array($value)) {
+
+            $objects = [];
+
+            break;
+
+        }
+
+        if (!$this->isAssociative($value)) {
+
+            $objects = [];
+
+            break;
+
+        }
+
+        $objects[] = $value;
+    }
+
+    if (count($objects) >= 2) {
+
+        return $objects;
+
+    }
+
+    foreach ($data as $value) {
+
+        if (!is_array($value)) {
+
+            continue;
+
+        }
+
+        $result = $this->findSiblingObjects($value);
+
+        if ($result !== null) {
+
+            return $result;
+
+        }
+
+    }
+
+    return null;
+}
     public function convert(array $data): string
     {
         /*
@@ -12,11 +139,7 @@ class JsonToCsvHelper
         into array of objects
         */
 
-if ($this->isAssociative($data)) {
-
-    $data = [$data];
-
-}
+$data = $this->normalizeData($data);
 
         /*
         Nothing to convert

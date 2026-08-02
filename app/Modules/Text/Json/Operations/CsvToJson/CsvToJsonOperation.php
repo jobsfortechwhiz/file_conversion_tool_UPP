@@ -46,7 +46,7 @@ class CsvToJsonOperation
         );
 
     }
-
+log_message('debug', $request->content);
     $helper =
 
         new CsvToJsonHelper();

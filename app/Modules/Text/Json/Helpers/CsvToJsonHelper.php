@@ -28,8 +28,8 @@ class CsvToJsonHelper
         ----------------------
         */
 
-        $headers = str_getcsv(array_shift($lines));
-
+       // $headers = str_getcsv(array_shift($lines));
+$headers = array_map('trim', str_getcsv(array_shift($lines)));
         $result = [];
 
         /*
@@ -46,7 +46,14 @@ class CsvToJsonHelper
 
             }
 
-            $values = str_getcsv($line);
+           // $values = str_getcsv($line);
+            $values = array_map('trim', str_getcsv($line));
+
+            while (count($values) < count($headers)) {
+
+    $values[] = '';
+
+}
 
             $row = [];
 

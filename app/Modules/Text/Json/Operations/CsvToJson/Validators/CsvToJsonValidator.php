@@ -4,24 +4,34 @@ namespace App\Modules\Text\Json\Operations\CsvToJson\Validators;
 
 class CsvToJsonValidator
 {
-    /**
-     * Validate JSON before ToCsvting.
-     *
-     * @return string[]
-     */
     public function validate(string $content): array
     {
         $errors = [];
 
-        if (trim($content) === '') {
-            $errors[] = 'JSON content cannot be empty.';
+        $content = trim($content);
+
+        if ($content === '') {
+
+            $errors[] = 'CSV content cannot be empty.';
+
             return $errors;
         }
 
-        json_decode($content);
+        $lines = preg_split("/\r\n|\n|\r/", $content);
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            $errors[] = json_last_error_msg();
+       if (count($lines) < 2) {
+
+    throw new \RuntimeException(
+        'CSV must contain at least one data row.'
+    );
+
+}
+
+        $headers = str_getcsv($lines[0]);
+
+        if (empty($headers)) {
+
+            $errors[] = 'CSV header is missing.';
         }
 
         return $errors;
