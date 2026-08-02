@@ -266,6 +266,46 @@ $routes->post(
 'Api\Text\JsonController::javaClassToJson'
 
 );
+
+$routes->options(
+    'json/json-to-avro',
+    static fn()=>service('response')
+);
+
+$routes->post(
+    'json/json-to-avro',
+    'Api\Text\JsonController::jsonToAvro'
+);
+
+$routes->options(
+    'json/avro-to-json',
+    static fn()=>service('response')
+);
+
+$routes->post(
+    'json/avro-to-json',
+    'Api\Text\JsonController::avroToJson'
+);
+
+$routes->options(
+    'json/json-to-base64',
+    static fn()=>service('response')
+);
+
+$routes->post(
+    'json/json-to-base64',
+    'Api\Text\JsonController::jsonToBase64'
+);
+
+$routes->options(
+    'json/base64-to-json',
+    static fn()=>service('response')
+);
+
+$routes->post(
+    'json/base64-to-json',
+    'Api\Text\JsonController::base64ToJson'
+);
 });
 
 });

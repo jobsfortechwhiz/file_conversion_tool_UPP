@@ -51,10 +51,6 @@ class AvroToJsonOperation
 );
 log_message('error', 'STEP 2');
 
-$helper = new AvroToJsonHelper();
-
-$root = "root";
-
 if (
     is_array($array) &&
     count($array) === 1 &&
@@ -64,14 +60,27 @@ if (
     $array = reset($array);
 }
 
-$xml = $helper->convert($array, $root);
 
-log_message('error', 'STEP 4');
+$helper = new AvroToJsonHelper();
+
+$template =
+
+    $helper->convert($array);
 
 return new AvroToJsonResult(
+
     true,
-    $xml,
+
+    json_encode(
+
+        $template,
+
+        JSON_PRETTY_PRINT
+
+    ),
+
     []
+
 );
 }
 

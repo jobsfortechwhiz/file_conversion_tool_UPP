@@ -7,7 +7,7 @@ class AvroToJsonResult
 
         public readonly bool $success,
 
-        public readonly string $xmlContent,
+        public readonly string $jsonContent,
 
         public readonly array $errors = []
 

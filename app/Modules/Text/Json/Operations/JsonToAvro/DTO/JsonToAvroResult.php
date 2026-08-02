@@ -7,9 +7,9 @@ class JsonToAvroResult
 
         public readonly bool $success,
 
-        public readonly string $xmlContent,
+        public readonly string $schemaContent,
 
-        public readonly array $errors = []
+        public readonly array $errors=[]
 
     ) {}
 

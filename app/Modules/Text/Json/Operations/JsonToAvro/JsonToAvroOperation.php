@@ -51,10 +51,6 @@ class JsonToAvroOperation
 );
 log_message('error', 'STEP 2');
 
-$helper = new JsonToAvroHelper();
-
-$root = "root";
-
 if (
     is_array($array) &&
     count($array) === 1 &&
@@ -64,14 +60,26 @@ if (
     $array = reset($array);
 }
 
-$xml = $helper->convert($array, $root);
 
-log_message('error', 'STEP 4');
+$helper = new JsonToAvroHelper();
+
+$schema = $helper->convert($array);
 
 return new JsonToAvroResult(
+
     true,
-    $xml,
+
+    json_encode(
+
+        $schema,
+
+        JSON_PRETTY_PRINT |
+        JSON_UNESCAPED_SLASHES
+
+    ),
+
     []
+
 );
 }
 

@@ -11,6 +11,7 @@
     },
     "require": {
         "php": "^8.2",
+        "apache/avro": "^1.12",
         "codeigniter4/framework": "^4.7",
         "symfony/yaml": "^8.1"
     },

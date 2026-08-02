@@ -6,13 +6,33 @@ class JavaClassToJsonHelper
 {
     public function convert(string $java): array
     {
+        return $this->parseClass("Root", $java);
+    }
+
+    private function parseClass(
+        string $className,
+        string $java
+    ): array {
+
         $result = [];
+
+        preg_match(
+            '/class\s+' . preg_quote($className,'/') . '\s*\{(.*?)\}/s',
+            $java,
+            $body
+        );
+
+        if(empty($body[1])){
+
+            return [];
+
+        }
 
         preg_match_all(
 
-            '/private\s+([A-Za-z0-9_<>, ?]+)\s+([A-Za-z0-9_]+)\s*;/',
+            '/(?:public|private|protected)\s+([A-Za-z0-9_<>,]+)\s+([A-Za-z0-9_]+)\s*;/',
 
-            $java,
+            $body[1],
 
             $matches,
 
@@ -26,73 +46,81 @@ class JavaClassToJsonHelper
 
             $name = trim($match[2]);
 
-            $result[$name] = $this->defaultValue($type);
+            /*
+            List
+            */
+
+            if(str_starts_with($type,"List<")){
+
+                $result[$name] = [];
+
+                continue;
+
+            }
+
+            /*
+            Primitive
+            */
+
+            if(in_array(
+                strtolower($type),
+                [
+                    "string",
+                    "integer",
+                    "int",
+                    "double",
+                    "float",
+                    "boolean",
+                    "long",
+                    "short"
+                ]
+            )){
+
+                $result[$name] =
+
+                    $this->defaultValue($type);
+
+                continue;
+
+            }
+
+            /*
+            Nested Object
+            */
+
+            $result[$name] =
+
+                $this->parseClass(
+                    $type,
+                    $java
+                );
 
         }
 
         return $result;
     }
 
-    private function defaultValue(string $type): mixed
-    {
-        $type = strtolower($type);
+    private function defaultValue(
+        string $type
+    ): mixed {
 
-        if(str_contains($type,"string")){
+        return match(strtolower($type)){
 
-            return "";
+            "string" => "",
 
-        }
+            "integer",
+            "int",
+            "long",
+            "short" => 0,
 
-        if(
+            "double",
+            "float" => 0.0,
 
-            $type==="int" ||
+            "boolean" => false,
 
-            $type==="integer" ||
+            default => null
 
-            $type==="long" ||
+        };
 
-            $type==="short"
-
-        ){
-
-            return 0;
-
-        }
-
-        if(
-
-            $type==="double" ||
-
-            $type==="float"
-
-        ){
-
-            return 0.0;
-
-        }
-
-        if(
-
-            $type==="boolean"
-
-        ){
-
-            return false;
-
-        }
-
-        if(
-
-            str_contains($type,"list") ||
-
-            str_contains($type,"array")
-
-        ){
-
-            return [];
-
-        }
-
-        return new \stdClass();
     }
 }

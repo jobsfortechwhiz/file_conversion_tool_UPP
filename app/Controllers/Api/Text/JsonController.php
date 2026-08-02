@@ -57,6 +57,22 @@ use App\Modules\Text\Json\Operations\JsonToJavaClass\JsonToJavaClassOperation;
 
 use App\Modules\Text\Json\Operations\JavaClassToJson\DTO\JavaClassToJsonRequest;
 use App\Modules\Text\Json\Operations\JavaClassToJson\JavaClassToJsonOperation;
+
+
+use App\Modules\Text\Json\Operations\JsonToAvro\DTO\JsonToAvroRequest;
+use App\Modules\Text\Json\Operations\JsonToAvro\JsonToAvroOperation;
+
+
+use App\Modules\Text\Json\Operations\AvroToJson\DTO\AvroToJsonRequest;
+use App\Modules\Text\Json\Operations\AvroToJson\AvroToJsonOperation;
+
+
+use App\Modules\Text\Json\Operations\JsonToBase64\DTO\JsonToBase64Request;
+use App\Modules\Text\Json\Operations\JsonToBase64\JsonToBase64Operation;
+
+
+use App\Modules\Text\Json\Operations\Base64ToJson\DTO\Base64ToJsonRequest;
+use App\Modules\Text\Json\Operations\Base64ToJson\Base64ToJsonOperation;
 class JsonController extends BaseApiController
 {
     /**
@@ -1056,5 +1072,179 @@ public function javaClassToJson()
         "Java converted successfully."
 
     );
+}
+
+public function avroToJson()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new AvroToJsonRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new AvroToJsonOperation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'XML conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    return $this->success(
+        [
+            'jsonContent' => $result->jsonContent
+        ],
+        'converted to Json successfully.'
+    );
+}
+
+public function jsonToAvro()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new JsonToAvroRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new JsonToAvroOperation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'XML conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+return $this->success(
+
+    [
+
+        'schemaContent'=>$result->schemaContent
+
+    ],
+
+    'Schema generated successfully.'
+
+);
+}
+
+public function base64ToJson()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new Base64ToJsonRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new Base64ToJsonOperation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'XML conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    return $this->success(
+        [
+            'jsonContent' => $result->jsonContent
+        ],
+        'converted to Json successfully.'
+    );
+}
+
+public function jsonToBase64()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new JsonToBase64Request(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new JsonToBase64Operation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'XML conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+return $this->success(
+
+    [
+
+        'Base64Content' => $result->Base64Content
+
+    ],
+
+    'Encoded successfully.'
+
+);
 }
 }
