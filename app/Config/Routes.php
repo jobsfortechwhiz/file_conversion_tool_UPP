@@ -326,6 +326,23 @@ $routes->post(
     'json/sql-to-json',
     'Api\Text\JsonController::sqlToJson'
 );
+$routes->options(
+    'json/json-to-properties',
+    static fn()=>service('response')
+);
+$routes->options(
+    'json/properties-to-json',
+    static fn()=>service('response')
+);
+$routes->post(
+    'json/json-to-properties',
+    'Api\Text\JsonController::jsonToProperties'
+);
+
+$routes->post(
+    'json/properties-to-json',
+    'Api\Text\JsonController::propertiesToJson'
+);
 });
 
 });

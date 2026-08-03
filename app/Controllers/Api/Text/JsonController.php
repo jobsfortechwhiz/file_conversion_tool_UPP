@@ -80,6 +80,11 @@ use App\Modules\Text\Json\Operations\JsonToSql\JsonToSqlOperation;
 use App\Modules\Text\Json\Operations\SqlToJson\DTO\SqlToJsonRequest;
 use App\Modules\Text\Json\Operations\SqlToJson\SqlToJsonOperation;
 
+use App\Modules\Text\Json\Operations\JsonToProperties\DTO\JsonToPropertiesRequest;
+use App\Modules\Text\Json\Operations\JsonToProperties\JsonToPropertiesOperation;
+
+use App\Modules\Text\Json\Operations\PropertiesToJson\DTO\PropertiesToJsonRequest;
+use App\Modules\Text\Json\Operations\PropertiesToJson\PropertiesToJsonOperation;
 class JsonController extends BaseApiController
 {
     /**
@@ -1345,4 +1350,93 @@ return $this->success(
 
 );
 }
+
+public function jsonToProperties()
+{
+    
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+ log_message('error','JSON TO PROPERTIES');
+    $requestDto = new JsonToPropertiesRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new JsonToPropertiesOperation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'Json conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+return $this->success(
+
+    [
+
+       'propertiesContent'=>$result->propertiesContent
+
+    ],
+
+    "Converted successfully."
+
+);
+}
+
+public function propertiesToJson()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new PropertiesToJsonRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new PropertiesToJsonOperation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    return $this->success(
+        [
+            'jsonContent' => $result->jsonContent
+        ],
+        'converted to Json successfully.'
+    );
+}
+
 }
