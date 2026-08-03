@@ -73,6 +73,13 @@ use App\Modules\Text\Json\Operations\JsonToBase64\JsonToBase64Operation;
 
 use App\Modules\Text\Json\Operations\Base64ToJson\DTO\Base64ToJsonRequest;
 use App\Modules\Text\Json\Operations\Base64ToJson\Base64ToJsonOperation;
+
+use App\Modules\Text\Json\Operations\JsonToSql\DTO\JsonToSqlRequest;
+use App\Modules\Text\Json\Operations\JsonToSql\JsonToSqlOperation;
+
+use App\Modules\Text\Json\Operations\SqlToJson\DTO\SqlToJsonRequest;
+use App\Modules\Text\Json\Operations\SqlToJson\SqlToJsonOperation;
+
 class JsonController extends BaseApiController
 {
     /**
@@ -1074,6 +1081,52 @@ public function javaClassToJson()
     );
 }
 
+public function sqlToJson()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid sql.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new SqlToJsonRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new SqlToJsonOperation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'sql conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+   return $this->success(
+
+    [
+
+        'jsonContent'=>$result->jsonContent
+
+    ],
+
+    'SQL converted successfully.'
+
+);
+}
+
 public function avroToJson()
 {
     $payload = $this->request->getJSON(true);
@@ -1161,6 +1214,51 @@ return $this->success(
 );
 }
 
+public function JsonToSql()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new JsonToSqlRequest(
+        content: (string)($payload['content'] ?? '')
+    );
+
+   $operation = new JsonToSqlOperation();
+
+$result = $operation->execute($requestDto);
+
+
+    if (!$result->success) {
+
+        return $this->error(
+            'Json conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+return $this->success(
+
+    [
+
+        "sqlContent"=>$result->sqlContent
+
+    ],
+
+    "Converted successfully."
+
+);
+}
 public function base64ToJson()
 {
     $payload = $this->request->getJSON(true);

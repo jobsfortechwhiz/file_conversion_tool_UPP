@@ -306,6 +306,26 @@ $routes->post(
     'json/base64-to-json',
     'Api\Text\JsonController::base64ToJson'
 );
+
+$routes->options(
+    'json/json-to-sql',
+    static fn()=>service('response')
+);
+
+$routes->post(
+    'json/json-to-sql',
+    'Api\Text\JsonController::JsonToSql'
+);
+
+$routes->options(
+    'json/sql-to-json',
+    static fn()=>service('response')
+);
+
+$routes->post(
+    'json/sql-to-json',
+    'Api\Text\JsonController::sqlToJson'
+);
 });
 
 });
