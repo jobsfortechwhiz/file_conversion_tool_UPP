@@ -343,6 +343,34 @@ $routes->post(
     'json/properties-to-json',
     'Api\Text\JsonController::propertiesToJson'
 );
+
+$routes->options(
+    'json/json-to-ini',
+    static fn()=>service('response')
+);
+$routes->options(
+    'json/ini-to-json',
+    static fn()=>service('response')
+);
+$routes->post(
+
+    'json/json-to-ini',
+
+    'Api\Text\JsonController::jsonToIni',
+
+    ['filter'=>'cors']
+
+);
+
+$routes->post(
+
+    'json/ini-to-json',
+
+    'Api\Text\JsonController::iniToJson',
+
+    ['filter'=>'cors']
+
+);
 });
 
 });

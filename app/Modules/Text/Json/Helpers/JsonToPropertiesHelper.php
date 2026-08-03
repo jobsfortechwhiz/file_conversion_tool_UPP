@@ -7,32 +7,25 @@ class JsonToPropertiesHelper
 
 public function convert(array $json): string
 {
-    /*
-    ----------------------------------
-    If root is an array containing
-    one object, unwrap it.
-    ----------------------------------
-    */
-
     if (
 
         $this->isList($json)
 
         &&
 
-        count($json)==1
+        count($json) == 1
 
         &&
 
         is_array($json[0])
 
-    ){
+    ) {
 
         $json = $json[0];
 
     }
 
-    $flat=[];
+    $flat = [];
 
     $this->flatten(
 
@@ -44,11 +37,11 @@ public function convert(array $json): string
 
     );
 
-    $lines=[];
+    $lines = [];
 
-    foreach($flat as $key=>$value){
+    foreach ($flat as $key => $value) {
 
-        if(is_bool($value)){
+        if (is_bool($value)) {
 
             $value =
 
@@ -64,9 +57,9 @@ public function convert(array $json): string
 
         }
 
-        elseif($value===null){
+        elseif ($value === null) {
 
-            $value="";
+            $value = "";
 
         }
 
@@ -74,9 +67,9 @@ public function convert(array $json): string
 
             $key
 
-            ."="
+            . "="
 
-            .$value;
+            . $value;
 
     }
 
@@ -104,21 +97,28 @@ private function isList(array $array): bool
 
     );
 }
+
+
 private function flatten(
     mixed $value,
     string $prefix = '',
     array &$result = []
-): void {
-
+): void
+{
     /*
-    --------------------------
+    --------------------------------
     Object
-    --------------------------
+    --------------------------------
     */
 
     if (
-        is_array($value) &&
+
+        is_array($value)
+
+        &&
+
         !$this->isList($value)
+
     ) {
 
         foreach ($value as $key => $val) {
@@ -148,48 +148,43 @@ private function flatten(
     }
 
     /*
-    --------------------------
+    --------------------------------
     List
-    --------------------------
+    --------------------------------
     */
-/*
---------------------------
-List
---------------------------
-*/
 
-if (is_array($value)) {
+    if (is_array($value)) {
 
-    foreach ($value as $index => $val) {
+        foreach ($value as $index => $val) {
 
-        $newPrefix =
+            $newPrefix =
 
-            $prefix === ''
+                $prefix === ''
 
-            ? (string)$index
+                ? (string)$index
 
-            : $prefix . '.' . $index;
+                : $prefix . '.' . $index;
 
-        $this->flatten(
+            $this->flatten(
 
-            $val,
+                $val,
 
-            $newPrefix,
+                $newPrefix,
 
-            $result
+                $result
 
-        );
+            );
+
+        }
+
+        return;
 
     }
 
-    return;
-
-}
-
     /*
-    --------------------------
+    --------------------------------
     Primitive
-    --------------------------
+    --------------------------------
     */
 
     $result[$prefix] = $value;

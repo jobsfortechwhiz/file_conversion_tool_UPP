@@ -85,6 +85,12 @@ use App\Modules\Text\Json\Operations\JsonToProperties\JsonToPropertiesOperation;
 
 use App\Modules\Text\Json\Operations\PropertiesToJson\DTO\PropertiesToJsonRequest;
 use App\Modules\Text\Json\Operations\PropertiesToJson\PropertiesToJsonOperation;
+
+use App\Modules\Text\Json\Operations\JsonToIni\DTO\JsonToIniRequest;
+use App\Modules\Text\Json\Operations\JsonToIni\JsonToIniOperation;
+
+use App\Modules\Text\Json\Operations\IniToJson\DTO\IniToJsonRequest;
+use App\Modules\Text\Json\Operations\IniToJson\IniToJsonOperation;
 class JsonController extends BaseApiController
 {
     /**
@@ -1439,4 +1445,138 @@ $result = $operation->execute($requestDto);
     );
 }
 
+
+public function jsonToIni()
+{
+
+    $payload =
+
+        $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+
+            'Request body must be valid JSON.',
+
+            [],
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    $dto =
+
+        new JsonToIniRequest(
+
+            content:(string)
+
+            ($payload["content"] ?? "")
+
+        );
+
+    $operation =
+
+        new JsonToIniOperation();
+
+    $result =
+
+        $operation->execute($dto);
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            "INI conversion failed.",
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            "iniContent"=>$result->iniContent
+
+        ],
+
+        "INI generated successfully."
+
+    );
+
+}
+
+public function iniToJson()
+{
+
+    $payload =
+
+        $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+
+            'Request body must be valid.',
+
+            [],
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    $dto =
+
+        new IniToJsonRequest(
+
+            content:(string)
+
+            ($payload["content"] ?? "")
+
+        );
+
+    $operation =
+
+        new IniToJsonOperation();
+
+    $result =
+
+        $operation->execute($dto);
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            "JSON conversion failed.",
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            "jsonContent"=>$result->jsonContent
+
+        ],
+
+        "JSON generated successfully."
+
+    );
+
+}
 }
