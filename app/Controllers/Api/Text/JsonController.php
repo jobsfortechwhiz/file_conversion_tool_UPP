@@ -91,6 +91,24 @@ use App\Modules\Text\Json\Operations\JsonToIni\JsonToIniOperation;
 
 use App\Modules\Text\Json\Operations\IniToJson\DTO\IniToJsonRequest;
 use App\Modules\Text\Json\Operations\IniToJson\IniToJsonOperation;
+
+use App\Modules\Text\Json\Operations\JsonToHcl\JsonToHclOperation;
+use App\Modules\Text\Json\Operations\JsonToHcl\DTO\JsonToHclRequest;
+
+use App\Modules\Text\Json\Operations\HclToJson\HclToJsonOperation;
+use App\Modules\Text\Json\Operations\HclToJson\DTO\HclToJsonRequest;
+
+use App\Modules\Text\Json\Operations\JsonToGraphql\JsonToGraphqlOperation;
+use App\Modules\Text\Json\Operations\JsonToGraphql\DTO\JsonToGraphqlRequest;
+
+use App\Modules\Text\Json\Operations\GraphqlToJson\GraphqlToJsonOperation;
+use App\Modules\Text\Json\Operations\GraphqlToJson\DTO\GraphqlToJsonRequest;
+
+use App\Modules\Text\Json\Operations\JsonToExcel\JsonToExcelOperation;
+use App\Modules\Text\Json\Operations\JsonToExcel\DTO\JsonToExcelRequest;
+
+use App\Modules\Text\Json\Operations\ExcelToJson\ExcelToJsonOperation;
+use App\Modules\Text\Json\Operations\ExcelToJson\DTO\ExcelToJsonRequest;
 class JsonController extends BaseApiController
 {
     /**
@@ -1553,6 +1571,398 @@ public function iniToJson()
         $operation->execute($dto);
 
     if (!$result->success) {
+
+        return $this->error(
+
+            "JSON conversion failed.",
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            "jsonContent"=>$result->jsonContent
+
+        ],
+
+        "JSON generated successfully."
+
+    );
+
+}
+
+public function jsonToHcl()
+{
+
+    $payload =
+
+        $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+
+            "Request body must be valid JSON.",
+
+            [],
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    $dto =
+
+        new JsonToHclRequest(
+
+            content:(string)
+
+            ($payload["content"] ?? "")
+
+        );
+
+    $operation =
+
+        new JsonToHclOperation();
+
+    $result =
+
+        $operation->execute($dto);
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            "HCL conversion failed.",
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            "hclContent"=>$result->hclContent
+
+        ],
+
+        "HCL generated successfully."
+
+    );
+
+}
+
+public function hclToJson()
+{
+
+    $payload =
+
+        $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+
+            "Request body must be valid HCL.",
+
+            [],
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    $dto =
+
+        new HclToJsonRequest(
+
+            content:(string)
+
+            ($payload["content"] ?? "")
+
+        );
+
+    $operation =
+
+        new HclToJsonOperation();
+
+    $result =
+
+        $operation->execute($dto);
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            "JSON conversion failed.",
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            "jsonContent"=>$result->jsonContent
+
+        ],
+
+        "JSON generated successfully."
+
+    );
+
+}
+
+public function jsonToGraphql()
+{
+
+    $payload =
+
+        $this->request->getJSON(true);
+
+    if(!is_array($payload)){
+
+        return $this->error(
+
+            "Request body must be valid JSON.",
+
+            [],
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    $dto =
+
+        new JsonToGraphqlRequest(
+
+            content:(string)
+
+            ($payload["content"] ?? "")
+
+        );
+
+    $operation =
+
+        new JsonToGraphqlOperation();
+
+    $result =
+
+        $operation->execute($dto);
+
+    if(!$result->success){
+
+        return $this->error(
+
+            "GraphQL conversion failed.",
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            "graphqlContent"=>$result->graphqlContent
+
+        ],
+
+        "GraphQL generated successfully."
+
+    );
+
+}
+
+public function graphqlToJson()
+{
+
+    $payload=$this->request->getJSON(true);
+
+    if(!is_array($payload)){
+
+        return $this->error(
+
+            "Request body must be valid GraphQL.",
+
+            [],
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    $dto=new GraphqlToJsonRequest(
+
+        content:(string)
+
+        ($payload["content"] ?? "")
+
+    );
+
+    $operation=new GraphqlToJsonOperation();
+
+    $result=$operation->execute($dto);
+
+    if(!$result->success){
+
+        return $this->error(
+
+            "JSON conversion failed.",
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            "jsonContent"=>$result->jsonContent
+
+        ],
+
+        "JSON generated successfully."
+
+    );
+
+}
+
+public function jsonToExcel()
+{
+
+    $payload =
+
+        $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+
+            "Request body must be valid JSON.",
+
+            [],
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    $dto =
+
+        new JsonToExcelRequest(
+
+            content:(string)
+
+            ($payload["content"] ?? "")
+
+        );
+
+    $operation =
+
+        new JsonToExcelOperation();
+
+    $result =
+
+        $operation->execute($dto);
+
+    if (!$result->success) {
+
+        return $this->error(
+
+            "Excel conversion failed.",
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    return $this->success(
+
+        [
+
+            "excelContent"=>$result->excelContent
+
+        ],
+
+        "Excel generated successfully."
+
+    );
+
+}
+
+public function excelToJson()
+{
+
+    $file=
+
+        $this->request->getFile("file");
+
+    if(!$file){
+
+        return $this->error(
+
+            "Excel file missing.",
+
+            [],
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+    $dto=
+
+        new ExcelToJsonRequest(
+
+            $file
+
+        );
+
+    $operation=
+
+        new ExcelToJsonOperation();
+
+    $result=
+
+        $operation->execute($dto);
+
+    if(!$result->success){
 
         return $this->error(
 

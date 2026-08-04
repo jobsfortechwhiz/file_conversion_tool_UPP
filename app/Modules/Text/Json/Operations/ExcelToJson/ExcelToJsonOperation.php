@@ -3,8 +3,6 @@
 namespace App\Modules\Text\Json\Operations\ExcelToJson;
 
 use App\Modules\Text\Json\Helpers\ExcelToJsonHelper;
-use App\Modules\Text\Json\Helpers\JsonValidatorHelper;
-
 use App\Modules\Text\Json\Operations\ExcelToJson\DTO\ExcelToJsonRequest;
 use App\Modules\Text\Json\Operations\ExcelToJson\DTO\ExcelToJsonResult;
 use App\Modules\Text\Json\Operations\ExcelToJson\Validators\ExcelToJsonValidator;
@@ -16,72 +14,60 @@ class ExcelToJsonOperation
 
     public function __construct()
     {
-        $this->validator =
+
+        $this->validator=
+
             new ExcelToJsonValidator();
+
     }
 
-  public function execute(
-    ExcelToJsonRequest $request
-): ExcelToJsonResult
-{
-    $errors =
+    public function execute(
 
-        $this->validator->validate(
-            $request->content
-        );
+        ExcelToJsonRequest $request
 
-        log_message('error', 'STEP 1');
-    if (!empty($errors)) {
+    ): ExcelToJsonResult
+    {
+
+        $errors=
+
+            $this->validator->validate(
+
+                $request->file
+
+            );
+
+        if(!empty($errors)){
+
+            return new ExcelToJsonResult(
+
+                false,
+
+                "",
+
+                $errors
+
+            );
+
+        }
+
+        $helper=
+
+            new ExcelToJsonHelper();
 
         return new ExcelToJsonResult(
 
-            false,
+            true,
 
-            '',
+            $helper->convert(
 
-            $errors
+                $request->file->getTempName()
+
+            ),
+
+            []
 
         );
 
     }
-
-   $array = json_decode(
-    $request->content,
-    true
-);
-log_message('error', 'STEP 2');
-
-if (
-    is_array($array) &&
-    count($array) === 1 &&
-    !array_is_list($array)
-) {
-    $root = array_key_first($array);
-    $array = reset($array);
-}
-
-
-$helper = new ExcelToJsonHelper();
-
-$template =
-
-    $helper->convert($array);
-
-return new ExcelToJsonResult(
-
-    true,
-
-    json_encode(
-
-        $template,
-
-        JSON_PRETTY_PRINT
-
-    ),
-
-    []
-
-);
-}
 
 }

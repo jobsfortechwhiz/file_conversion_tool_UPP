@@ -3,8 +3,6 @@
 namespace App\Modules\Text\Json\Operations\JsonToHcl;
 
 use App\Modules\Text\Json\Helpers\JsonToHclHelper;
-use App\Modules\Text\Json\Helpers\JsonValidatorHelper;
-
 use App\Modules\Text\Json\Operations\JsonToHcl\DTO\JsonToHclRequest;
 use App\Modules\Text\Json\Operations\JsonToHcl\DTO\JsonToHclResult;
 use App\Modules\Text\Json\Operations\JsonToHcl\Validators\JsonToHclValidator;
@@ -16,71 +14,64 @@ class JsonToHclOperation
 
     public function __construct()
     {
+
         $this->validator =
+
             new JsonToHclValidator();
+
     }
 
-  public function execute(
-    JsonToHclRequest $request
-): JsonToHclResult
-{
-    $errors =
+    public function execute(
 
-        $this->validator->validate(
-            $request->content
+        JsonToHclRequest $request
+
+    ): JsonToHclResult
+    {
+
+        $errors =
+
+            $this->validator->validate(
+
+                $request->content
+
+            );
+
+        if (!empty($errors)) {
+
+            return new JsonToHclResult(
+
+                false,
+
+                "",
+
+                $errors
+
+            );
+
+        }
+
+        $array = json_decode(
+
+            $request->content,
+
+            true
+
         );
 
-        log_message('error', 'STEP 1');
-    if (!empty($errors)) {
+        $helper =
+
+            new JsonToHclHelper();
 
         return new JsonToHclResult(
 
-            false,
+            true,
 
-            '',
+            $helper->convert($array),
 
-            $errors
+            []
 
         );
 
     }
-
-   $array = json_decode(
-    $request->content,
-    true
-);
-log_message('error', 'STEP 2');
-
-if (
-    is_array($array) &&
-    count($array) === 1 &&
-    !array_is_list($array)
-) {
-    $root = array_key_first($array);
-    $array = reset($array);
-}
-
-
-$helper = new JsonToHclHelper();
-
-$schema = $helper->convert($array);
-
-return new JsonToHclResult(
-
-    true,
-
-    json_encode(
-
-        $schema,
-
-        JSON_PRETTY_PRINT |
-        JSON_UNESCAPED_SLASHES
-
-    ),
-
-    []
-
-);
-}
 
 }

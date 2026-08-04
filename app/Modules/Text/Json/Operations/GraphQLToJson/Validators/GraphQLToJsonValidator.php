@@ -1,22 +1,23 @@
 <?php
 
-namespace App\Modules\Text\Json\Operations\GraphQLToJson\Validators;
+namespace App\Modules\Text\Json\Operations\GraphqlToJson\Validators;
 
-class GraphQLToJsonValidator
+class GraphqlToJsonValidator
 {
-    /**
-     * Validate JSON before ToCsvting.
-     *
-     * @return string[]
-     */
-public function validate(string $content): array
-{
-    $errors=[];
 
-    if(trim($content)==''){
-        $errors[]='GraphQL cannot be empty.';
+    public function validate(string $content): array
+    {
+
+        $errors=[];
+
+        if(trim($content)===''){
+
+            $errors[]='GraphQL cannot be empty.';
+
+        }
+
+        return $errors;
+
     }
 
-    return $errors;
-}
 }

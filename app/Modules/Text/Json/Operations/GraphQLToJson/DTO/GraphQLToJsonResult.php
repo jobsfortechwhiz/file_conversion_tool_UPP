@@ -1,16 +1,16 @@
 <?php
-namespace App\Modules\Text\Json\Operations\GraphQLToJson\DTO;
 
-class GraphQLToJsonResult
+namespace App\Modules\Text\Json\Operations\GraphqlToJson\DTO;
+
+class GraphqlToJsonResult
 {
     public function __construct(
 
-        public readonly bool $success,
+        public bool $success,
 
-        public readonly string $jsonContent,
+        public string $jsonContent,
 
-        public readonly array $errors = []
+        public array $errors=[]
 
     ) {}
-
 }

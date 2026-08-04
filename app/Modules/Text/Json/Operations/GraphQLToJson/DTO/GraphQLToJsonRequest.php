@@ -1,10 +1,12 @@
 <?php
 
-namespace App\Modules\Text\Json\Operations\GraphQLToJson\DTO;
+namespace App\Modules\Text\Json\Operations\GraphqlToJson\DTO;
 
-class GraphQLToJsonRequest
+class GraphqlToJsonRequest
 {
     public function __construct(
+
         public readonly string $content
+
     ) {}
 }

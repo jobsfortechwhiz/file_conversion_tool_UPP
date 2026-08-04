@@ -13,6 +13,7 @@
         "php": "^8.2",
         "apache/avro": "^1.12",
         "codeigniter4/framework": "^4.7",
+        "phpoffice/phpspreadsheet": "^5.9",
         "symfony/yaml": "^8.1"
     },
     "require-dev": {

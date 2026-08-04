@@ -371,6 +371,114 @@ $routes->post(
     ['filter'=>'cors']
 
 );
+
+$routes->post(
+
+    "json/json-to-hcl",
+
+    "Api\Text\JsonController::jsonToHcl",
+
+    ["filter"=>"cors"]
+
+);
+
+$routes->options(
+
+    "json/json-to-hcl",
+
+    static fn()=>service("response")
+
+);
+
+$routes->post(
+
+    "json/hcl-to-json",
+
+    "Api\Text\JsonController::hclToJson",
+
+    ["filter"=>"cors"]
+
+);
+
+$routes->options(
+
+    "json/hcl-to-json",
+
+    static fn()=>service("response")
+
+);
+
+$routes->post(
+
+    "json/json-to-graphql",
+
+    "Api\Text\JsonController::jsonToGraphql",
+
+    ["filter"=>"cors"]
+
+);
+
+$routes->options(
+
+    "json/json-to-graphql",
+
+    static fn()=>service("response")
+
+);
+
+$routes->post(
+
+    "json/graphql-to-json",
+
+    "Api\Text\JsonController::graphqlToJson",
+
+    ["filter"=>"cors"]
+
+);
+
+$routes->options(
+
+    "json/graphql-to-json",
+
+    static fn()=>service("response")
+
+);
+
+$routes->post(
+
+    "json/json-to-excel",
+
+    "Api\Text\JsonController::jsonToExcel",
+
+    ["filter"=>"cors"]
+
+);
+
+$routes->options(
+
+    "json/json-to-excel",
+
+    static fn()=>service("response")
+
+);
+
+$routes->post(
+
+    "json/excel-to-json",
+
+    "Api\Text\JsonController::excelToJson",
+
+    ["filter"=>"cors"]
+
+);
+
+$routes->options(
+
+    "json/excel-to-json",
+
+    static fn()=>service("response")
+
+);
 });
 
 });

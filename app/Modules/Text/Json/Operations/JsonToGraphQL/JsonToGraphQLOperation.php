@@ -1,86 +1,77 @@
 <?php
 
-namespace App\Modules\Text\Json\Operations\JsonToGraphQL;
+namespace App\Modules\Text\Json\Operations\JsonToGraphql;
 
-use App\Modules\Text\Json\Helpers\JsonToGraphQLHelper;
-use App\Modules\Text\Json\Helpers\JsonValidatorHelper;
+use App\Modules\Text\Json\Helpers\JsonToGraphqlHelper;
+use App\Modules\Text\Json\Operations\JsonToGraphql\DTO\JsonToGraphqlRequest;
+use App\Modules\Text\Json\Operations\JsonToGraphql\DTO\JsonToGraphqlResult;
+use App\Modules\Text\Json\Operations\JsonToGraphql\Validators\JsonToGraphqlValidator;
 
-use App\Modules\Text\Json\Operations\JsonToGraphQL\DTO\JsonToGraphQLRequest;
-use App\Modules\Text\Json\Operations\JsonToGraphQL\DTO\JsonToGraphQLResult;
-use App\Modules\Text\Json\Operations\JsonToGraphQL\Validators\JsonToGraphQLValidator;
-
-class JsonToGraphQLOperation
+class JsonToGraphqlOperation
 {
 
-    private JsonToGraphQLValidator $validator;
+    private JsonToGraphqlValidator $validator;
 
     public function __construct()
     {
+
         $this->validator =
-            new JsonToGraphQLValidator();
-    }
 
-  public function execute(
-    JsonToGraphQLRequest $request
-): JsonToGraphQLResult
-{
-    $errors =
-
-        $this->validator->validate(
-            $request->content
-        );
-
-        log_message('error', 'STEP 1');
-    if (!empty($errors)) {
-
-        return new JsonToGraphQLResult(
-
-            false,
-
-            '',
-
-            $errors
-
-        );
+            new JsonToGraphqlValidator();
 
     }
 
-   $array = json_decode(
-    $request->content,
-    true
-);
-log_message('error', 'STEP 2');
+    public function execute(
 
-if (
-    is_array($array) &&
-    count($array) === 1 &&
-    !array_is_list($array)
-) {
-    $root = array_key_first($array);
-    $array = reset($array);
-}
+        JsonToGraphqlRequest $request
 
+    ): JsonToGraphqlResult
+    {
 
-$helper = new JsonToGraphQLHelper();
+        $errors =
 
-$schema = $helper->convert($array);
+            $this->validator->validate(
 
-return new JsonToGraphQLResult(
+                $request->content
 
-    true,
+            );
 
-    json_encode(
+        if(!empty($errors)){
 
-        $schema,
+            return new JsonToGraphqlResult(
 
-        JSON_PRETTY_PRINT |
-        JSON_UNESCAPED_SLASHES
+                false,
 
-    ),
+                "",
 
-    []
+                $errors
 
-);
-}
+            );
+
+        }
+
+        $array = json_decode(
+
+            $request->content,
+
+            true
+
+        );
+
+        $helper =
+
+            new JsonToGraphqlHelper();
+
+        return new JsonToGraphqlResult(
+
+            true,
+
+            $helper->convert($array),
+
+            []
+
+        );
+
+    }
 
 }

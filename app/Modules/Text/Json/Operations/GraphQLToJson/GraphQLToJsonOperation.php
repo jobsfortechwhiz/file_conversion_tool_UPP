@@ -1,87 +1,81 @@
 <?php
 
-namespace App\Modules\Text\Json\Operations\GraphQLToJson;
+namespace App\Modules\Text\Json\Operations\GraphqlToJson;
 
-use App\Modules\Text\Json\Helpers\GraphQLToJsonHelper;
-use App\Modules\Text\Json\Helpers\JsonValidatorHelper;
+use App\Modules\Text\Json\Helpers\GraphqlToJsonHelper;
+use App\Modules\Text\Json\Operations\GraphqlToJson\DTO\GraphqlToJsonRequest;
+use App\Modules\Text\Json\Operations\GraphqlToJson\DTO\GraphqlToJsonResult;
+use App\Modules\Text\Json\Operations\GraphqlToJson\Validators\GraphqlToJsonValidator;
 
-use App\Modules\Text\Json\Operations\GraphQLToJson\DTO\GraphQLToJsonRequest;
-use App\Modules\Text\Json\Operations\GraphQLToJson\DTO\GraphQLToJsonResult;
-use App\Modules\Text\Json\Operations\GraphQLToJson\Validators\GraphQLToJsonValidator;
-
-class GraphQLToJsonOperation
+class GraphqlToJsonOperation
 {
 
-    private GraphQLToJsonValidator $validator;
+    private GraphqlToJsonValidator $validator;
 
     public function __construct()
     {
-        $this->validator =
-            new GraphQLToJsonValidator();
+
+        $this->validator=
+
+            new GraphqlToJsonValidator();
+
     }
 
-  public function execute(
-    GraphQLToJsonRequest $request
-): GraphQLToJsonResult
-{
-    $errors =
+    public function execute(
 
-        $this->validator->validate(
+        GraphqlToJsonRequest $request
+
+    ): GraphqlToJsonResult
+    {
+
+        $errors=$this->validator->validate(
+
             $request->content
+
         );
 
-        log_message('error', 'STEP 1');
-    if (!empty($errors)) {
+        if(!empty($errors)){
 
-        return new GraphQLToJsonResult(
+            return new GraphqlToJsonResult(
 
-            false,
+                false,
 
-            '',
+                "",
 
-            $errors
+                $errors
+
+            );
+
+        }
+
+        $helper=new GraphqlToJsonHelper();
+
+        $array=$helper->convert(
+
+            $request->content
+
+        );
+
+        return new GraphqlToJsonResult(
+
+            true,
+
+            json_encode(
+
+                $array,
+
+                JSON_PRETTY_PRINT|
+
+                JSON_UNESCAPED_SLASHES|
+
+                JSON_UNESCAPED_UNICODE
+
+            ),
+
+            []
 
         );
 
     }
-
-   $array = json_decode(
-    $request->content,
-    true
-);
-log_message('error', 'STEP 2');
-
-if (
-    is_array($array) &&
-    count($array) === 1 &&
-    !array_is_list($array)
-) {
-    $root = array_key_first($array);
-    $array = reset($array);
-}
-
-
-$helper = new GraphQLToJsonHelper();
-
-$template =
-
-    $helper->convert($array);
-
-return new GraphQLToJsonResult(
-
-    true,
-
-    json_encode(
-
-        $template,
-
-        JSON_PRETTY_PRINT
-
-    ),
-
-    []
-
-);
-}
 
 }

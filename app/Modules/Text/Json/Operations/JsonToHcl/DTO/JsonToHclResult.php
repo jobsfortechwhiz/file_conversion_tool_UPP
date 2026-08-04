@@ -1,16 +1,17 @@
 <?php
+
 namespace App\Modules\Text\Json\Operations\JsonToHcl\DTO;
 
 class JsonToHclResult
 {
     public function __construct(
 
-        public readonly bool $success,
+        public bool $success,
 
-        public readonly string $schemaContent,
+        public string $hclContent,
 
-        public readonly array $errors=[]
+        public array $errors=[]
 
-    ) {}
-
+    ) {
+    }
 }
