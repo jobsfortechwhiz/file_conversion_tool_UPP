@@ -487,16 +487,13 @@ public function csvToJson()
 
     }
 
-    return $this->success(
-
-        [
-
-            'csvContent' => $result->csvContent
-
-        ],
-
-        'JSON converted to CSV successfully.'
-
+   return $this->response
+    ->download(
+        $result->zipPath,
+        null
+    )
+    ->setFileName(
+        "output_csv.zip"
     );
 }
 public function format()
@@ -1911,16 +1908,13 @@ public function jsonToExcel()
 
     }
 
-    return $this->success(
-
-        [
-
-            "excelContent"=>$result->excelContent
-
-        ],
-
-        "Excel generated successfully."
-
+ return $this->response
+    ->download(
+        $result->zipPath,
+        null
+    )
+    ->setFileName(
+        "output_excel.zip"
     );
 
 }

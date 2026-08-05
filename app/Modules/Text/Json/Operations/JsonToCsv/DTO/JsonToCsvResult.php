@@ -3,14 +3,29 @@ namespace App\Modules\Text\Json\Operations\JsonToCsv\DTO;
 
 class JsonToCsvResult
 {
+
+    public bool $success;
+
+    public string $zipPath;
+
+    public array $errors;
+
     public function __construct(
 
-        public readonly bool $success,
+        bool $success,
 
-        public readonly string $csvContent,
+        string $zipPath,
 
-        public readonly array $errors=[]
+        array $errors=[]
 
-    ) {}
+    ){
+
+        $this->success = $success;
+
+        $this->zipPath = $zipPath;
+
+        $this->errors = $errors;
+
+    }
 
 }

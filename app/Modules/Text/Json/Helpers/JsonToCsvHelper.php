@@ -2,6 +2,10 @@
 
 //namespace App\Modules\Text\Json\Operations\JsonToCsv\Helpers;
 namespace App\Modules\Text\Json\Helpers;
+use ZipArchive;
+
+use App\Modules\Text\Json\Common\Tabular\ReadableCsvBuilder;
+use App\Modules\Text\Json\Common\Tabular\FlattenedCsvBuilder;
 
 class JsonToCsvHelper
 {
@@ -132,52 +136,211 @@ private function findSiblingObjects(array $data): ?array
 
     return null;
 }
-    public function convert(array $data): string
+
+public function convert(
+    array $json,
+    string $zipPath
+): void
+{
+
+    $tempDir =
+        WRITEPATH .
+        "exports/csv_" .
+        uniqid();
+
+    if(!is_dir($tempDir))
     {
-        /*
-        Convert single object
-        into array of objects
-        */
+        mkdir(
+            $tempDir,
+            0777,
+            true
+        );
+    }
 
-$data = $this->normalizeData($data);
+    /*
+    --------------------------
+    readable folder
+    --------------------------
+    */
 
-        /*
-        Nothing to convert
-        */
+    $readableDir =
+        $tempDir .
+        "/readable";
 
-        if (empty($data)) {
+    mkdir(
+        $readableDir,
+        0777,
+        true
+    );
 
-            return '';
+    $readableBuilder =
+        new ReadableCsvBuilder();
 
+    $readableBuilder->build(
+
+        $json,
+
+        $readableDir
+
+    );
+
+    /*
+    --------------------------
+    flattened folder
+    --------------------------
+    */
+
+    $flattenedDir =
+        $tempDir .
+        "/flattened";
+
+    mkdir(
+        $flattenedDir,
+        0777,
+        true
+    );
+
+    $flattenBuilder =
+        new FlattenedCsvBuilder();
+
+    $flattenBuilder->build(
+
+        $json,
+
+        $flattenedDir .
+        "/output_flattened.csv"
+
+    );
+
+    /*
+    --------------------------
+    ZIP
+    --------------------------
+    */
+
+    $zip =
+        new ZipArchive();
+
+    $zip->open(
+
+        $zipPath,
+
+        ZipArchive::CREATE
+        |
+        ZipArchive::OVERWRITE
+
+    );
+
+    $this->addFolder(
+
+        $zip,
+
+        $readableDir,
+
+        "readable"
+
+    );
+
+    $this->addFolder(
+
+        $zip,
+
+        $flattenedDir,
+
+        "flattened"
+
+    );
+
+    $zip->close();
+
+    $this->deleteFolder(
+        $tempDir
+    );
+
+}
+
+private function addFolder(
+    ZipArchive $zip,
+    string $folder,
+    string $zipFolder
+): void
+{
+
+    foreach(
+        scandir($folder)
+        as $file
+    ){
+
+        if(
+            $file=="." ||
+            $file==".."
+        ){
+            continue;
         }
 
-        foreach ($data as $row) {
+        $zip->addFile(
 
-    if (!is_array($row)) {
+            $folder .
+            "/" .
+            $file,
 
-        throw new \RuntimeException(
-            'CSV conversion requires an array of JSON objects.'
+            $zipFolder .
+            "/" .
+            $file
+
         );
 
     }
 
 }
-        $rows = [];
 
-        foreach ($data as $row) {
+private function deleteFolder(
+    string $dir
+): void
+{
 
-            $rows[] =
+    if(!is_dir($dir))
+    {
+        return;
+    }
 
-                JsonFlattenHelper::flattenStatic(
+    foreach(
+        scandir($dir)
+        as $item
+    ){
 
-                    $row
+        if(
+            $item=="." ||
+            $item==".."
+        ){
+            continue;
+        }
 
-                );
+        $path =
+            $dir .
+            "/" .
+            $item;
+
+        if(
+            is_dir($path)
+        ){
+
+            $this->deleteFolder(
+                $path
+            );
+
+        }
+        else{
+
+            unlink($path);
 
         }
 
-        return $this->buildCsv($rows);
     }
+
+    rmdir($dir);
+
+}
 
    private function buildCsv(array $rows): string
 {

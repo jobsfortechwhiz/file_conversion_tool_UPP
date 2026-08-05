@@ -4,13 +4,15 @@ namespace App\Modules\Text\Json\Operations\JsonToExcel\DTO;
 
 class JsonToExcelResult
 {
+
     public function __construct(
 
         public bool $success,
 
-        public string $excelContent,
+        public string $zipPath = "",
 
-        public array $errors=[]
+        public array $errors = []
 
-    ){}
+    ) {}
+
 }

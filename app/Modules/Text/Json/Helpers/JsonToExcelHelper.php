@@ -2,236 +2,108 @@
 
 namespace App\Modules\Text\Json\Helpers;
 
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use App\Modules\Text\Json\Common\Tabular\FlattenedExcelBuilder;
+use App\Modules\Text\Json\Common\Tabular\ReadableExcelBuilder;
+use ZipArchive;
 
 class JsonToExcelHelper
 {
-    public function convert(array $json): string
-    {
-        /*
-        ------------------------------------
-        Flatten JSON
-        ------------------------------------
-        */
+    /**
+     * Creates:
+     *   output_flattened.xlsx
+     *   output_readable.xlsx
+     * and packs them into output_excel.zip
+     */
+    public function convert(
+        array $json,
+        string $zipPath
+    ): string {
 
-        $flat = [];
+        $exportDir = WRITEPATH . "exports/";
 
-        $this->flatten(
-
-            $json,
-
-            "",
-
-            $flat
-
-        );
-
-        /*
-        ------------------------------------
-        Spreadsheet
-        ------------------------------------
-        */
-
-        $spreadsheet = new Spreadsheet();
-
-        $sheet = $spreadsheet->getActiveSheet();
-
-        /*
-        ------------------------------------
-        Headers
-        ------------------------------------
-        */
-
-        $column = 1;
-
-        foreach ($flat as $key => $value) {
-
-            $cell = Coordinate::stringFromColumnIndex($column)."1";
-
-            $sheet->setCellValue(
-
-                $cell,
-
-                $key
-
-            );
-
-            $column++;
-
-        }
-
-        /*
-        ------------------------------------
-        Values
-        ------------------------------------
-        */
-
-        $column = 1;
-
-        foreach ($flat as $value) {
-
-            if (is_bool($value)) {
-
-                $value = $value ? "true" : "false";
-
-            }
-
-            $cell = Coordinate::stringFromColumnIndex($column)."2";
-
-            $sheet->setCellValue(
-
-                $cell,
-
-                $value
-
-            );
-
-            $column++;
-
-        }
-
-        /*
-        ------------------------------------
-        Save
-        ------------------------------------
-        */
-
-        $file = WRITEPATH .
-
-            "exports/output.xlsx";
-
-        if (!is_dir(dirname($file))) {
-
+        if (!is_dir($exportDir)) {
             mkdir(
-
-                dirname($file),
-
+                $exportDir,
                 0777,
-
                 true
-
             );
-
         }
 
-        $writer = new Xlsx($spreadsheet);
+        /*
+        ----------------------------------
+        Generate Flattened Workbook
+        ----------------------------------
+        */
 
-        $writer->save($file);
+        $flattenedPath =
+            $exportDir . "output_flattened.xlsx";
 
-        return base64_encode(
+        $flattenedBuilder =
+            new FlattenedExcelBuilder();
 
-            file_get_contents($file)
-
+        $flattenedBuilder->build(
+            $json,
+            $flattenedPath
         );
-    }
-
-    /*
-    ====================================
-    Recursive Flatten
-    ====================================
-    */
-
-    private function flatten(
-
-        mixed $value,
-
-        string $prefix,
-
-        array &$result
-
-    ): void {
 
         /*
-        Object
+        ----------------------------------
+        Generate Readable Workbook
+        ----------------------------------
         */
+
+        $readablePath =
+            $exportDir . "output_readable.xlsx";
+
+        $readableBuilder =
+            new ReadableExcelBuilder();
+
+        $readableBuilder->build(
+            $json,
+            $readablePath
+        );
+
+        /*
+        ----------------------------------
+        Remove old ZIP if exists
+        ----------------------------------
+        */
+
+        if (file_exists($zipPath)) {
+            unlink($zipPath);
+        }
+
+        /*
+        ----------------------------------
+        Create ZIP
+        ----------------------------------
+        */
+
+        $zip = new ZipArchive();
 
         if (
-
-            is_array($value)
-
-            &&
-
-            !$this->isList($value)
-
+            $zip->open(
+                $zipPath,
+                ZipArchive::CREATE | ZipArchive::OVERWRITE
+            ) !== true
         ) {
-
-            foreach ($value as $key => $val) {
-
-                $this->flatten(
-
-                    $val,
-
-                    $prefix === ""
-
-                        ? $key
-
-                        : $prefix.".".$key,
-
-                    $result
-
-                );
-
-            }
-
-            return;
-
-        }
-
-        /*
-        List
-        */
-
-        if (is_array($value)) {
-
-            foreach ($value as $index => $val) {
-
-                $this->flatten(
-
-                    $val,
-
-                    $prefix.".".$index,
-
-                    $result
-
-                );
-
-            }
-
-            return;
-
-        }
-
-        /*
-        Primitive
-        */
-
-        $result[$prefix] = $value;
-    }
-
-    /*
-    ====================================
-    Detect List
-    ====================================
-    */
-
-    private function isList(array $array): bool
-    {
-        if (function_exists("array_is_list")) {
-
-            return array_is_list($array);
-
-        }
-
-        return array_keys($array)
-
-            === range(
-
-                0,
-
-                count($array)-1
-
+            throw new \RuntimeException(
+                "Unable to create ZIP archive."
             );
+        }
+
+        $zip->addFile(
+            $flattenedPath,
+            "output_flattened.xlsx"
+        );
+
+        $zip->addFile(
+            $readablePath,
+            "output_readable.xlsx"
+        );
+
+        $zip->close();
+
+        return $zipPath;
     }
 }

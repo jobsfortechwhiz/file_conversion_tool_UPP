@@ -8,6 +8,11 @@ use App\Modules\Text\Json\Helpers\JsonValidatorHelper;
 use App\Modules\Text\Json\Operations\JsonToCsv\DTO\JsonToCsvRequest;
 use App\Modules\Text\Json\Operations\JsonToCsv\DTO\JsonToCsvResult;
 use App\Modules\Text\Json\Operations\JsonToCsv\Validators\JsonToCsvValidator;
+use ZipArchive;
+
+use App\Modules\Text\Json\Common\Tabular\ReadableCsvBuilder;
+
+use App\Modules\Text\Json\Common\Tabular\FlattenedCsvBuilder;
 
 class JsonToCsvOperation
 {
@@ -44,38 +49,57 @@ class JsonToCsvOperation
 
     }
 
-    $decoded = json_decode(
+   $decoded = json_decode(
 
-        $request->content,
+    $request->content,
 
-        true
+    true
 
-    );
+);
 
-    if (!is_array($decoded)) {
-
-    return error(
-        "JSON root must be an array."
-    );
-
-}
-    $helper =
-
-        new JsonToCsvHelper();
-
-    $csv =
-
-        $helper->convert($decoded);
+if (!is_array($decoded)) {
 
     return new JsonToCsvResult(
 
-        true,
+        false,
 
-        $csv,
+        "",
 
-        []
+        [
+
+            "JSON root must be an object or array."
+
+        ]
 
     );
+
+}
+
+$zipPath =
+
+    WRITEPATH .
+
+    "exports/output_csv.zip";
+
+$helper = new JsonToCsvHelper();
+
+$helper->convert(
+
+    $decoded,
+
+    $zipPath
+
+);
+
+return new JsonToCsvResult(
+
+    true,
+
+    $zipPath,
+
+    []
+
+);
 }
 
 }
