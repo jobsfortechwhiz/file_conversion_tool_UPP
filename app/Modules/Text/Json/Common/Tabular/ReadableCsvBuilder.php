@@ -2,62 +2,20 @@
 
 namespace App\Modules\Text\Json\Common\Tabular;
 
-
-class ReadableCsvBuilder
+class ReadableCsvBuilder extends AbstractReadableBuilder
 {
 
- public function build(
-    array $json,
-    string $outputFolder
-): void
+    protected function getExtension(): string
     {
 
-        $extractor =
+        return "csv";
 
-            new JsonEntityExtractor();
+    }
 
-        $entities =
+    protected function createWriter()
+    {
 
-            $extractor->extract(
-
-                $json
-
-            );
-
-        $writer =
-
-            new CsvWriter();
-
-        foreach(
-
-            $entities as
-
-            $name=>$rows
-
-        ){
-
-            if(empty($rows))
-            {
-                continue;
-            }
-
-          $writer->write(
-
-    $outputFolder
-    . DIRECTORY_SEPARATOR
-    . $name
-    . ".csv",
-
-    $rows
-
-);
-
-        }
-
-       
-      
-
-      
+        return new CsvWriter();
 
     }
 

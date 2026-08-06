@@ -479,6 +479,62 @@ $routes->options(
     static fn()=>service("response")
 
 );
+
+$routes->post(
+
+    "json/json-to-tsv",
+
+    "Api\Text\JsonController::jsonToTsv",
+
+    ["filter"=>"cors"]
+
+);
+
+$routes->options(
+
+    "json/json-to-tsv",
+
+    static fn()=>service("response")
+
+);
+
+$routes->post(
+
+    "json/json-to-markdown",
+
+    "Api\Text\JsonController::jsonToMarkdown",
+
+    ["filter"=>"cors"]
+
+);
+
+$routes->options(
+
+    "json/json-to-markdown",
+
+    static fn()=>service("response")
+
+);
+
+$routes->post(
+
+    "json/json-to-html",
+
+    "Api\Text\JsonController::jsonToHtml",
+
+    ["filter"=>"cors"]
+
+);
+
+$routes->options(
+
+    "json/json-to-html",
+
+    static fn()=>service("response")
+
+);
+
+
 });
 
 });

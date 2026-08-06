@@ -2,61 +2,59 @@
 
 namespace App\Modules\Text\Json\Common\Tabular;
 
-class CsvWriter
+class CsvWriter extends AbstractTableWriter
 {
 
-    public function write(
+    protected function beginDocument(
 
-        string $file,
+        $stream,
 
-        array $rows
+        string $title,
+
+        array $headers
 
     ): void
     {
 
-        $fp = fopen($file, "w");
-
-        if(empty($rows))
-        {
-            fclose($fp);
-            return;
-        }
-
-        /*
-        headers
-        */
-
         fputcsv(
 
-            $fp,
+            $stream,
 
-            array_keys(
-
-                $rows[0]
-
-            )
+            $headers
 
         );
 
-        foreach(
+    }
 
-            $rows as
+    protected function writeRow(
+
+        $stream,
+
+        array $row
+
+    ): void
+    {
+
+        fputcsv(
+
+            $stream,
 
             $row
 
-        ){
+        );
 
-            fputcsv(
+    }
 
-                $fp,
+    protected function endDocument(
 
-                $row
+        $stream
 
-            );
+    ): void
+    {
 
-        }
-
-        fclose($fp);
+        /*
+        Nothing required for CSV
+        */
 
     }
 

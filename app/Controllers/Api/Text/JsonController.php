@@ -109,6 +109,19 @@ use App\Modules\Text\Json\Operations\JsonToExcel\DTO\JsonToExcelRequest;
 
 use App\Modules\Text\Json\Operations\ExcelToJson\ExcelToJsonOperation;
 use App\Modules\Text\Json\Operations\ExcelToJson\DTO\ExcelToJsonRequest;
+
+use App\Modules\Text\Json\Operations\JsonToTsv\DTO\JsonToTsvRequest;
+use App\Modules\Text\Json\Operations\JsonToTsv\Services\JsonToTsvService;
+
+use App\Modules\Text\Json\Operations\JsonToHtml\DTO\JsonToHtmlRequest;
+use App\Modules\Text\Json\Operations\JsonToHtml\Services\JsonToHtmlService;
+
+use App\Modules\Text\Json\Operations\JsonToMarkdown\DTO\JsonToMarkdownRequest;
+use App\Modules\Text\Json\Operations\JsonToMarkdown\Services\JsonToMarkdownService;
+
+
+
+
 class JsonController extends BaseApiController
 {
     /**
@@ -494,6 +507,150 @@ public function csvToJson()
     )
     ->setFileName(
         "output_csv.zip"
+    );
+}
+
+ public function jsonToTsv()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new JsonToTsvRequest(
+
+        content: (string) ($payload['content'] ?? '')
+
+    );
+
+    $service = new JsonToTsvService();
+
+    $result = $service->convert($requestDto);
+
+    if (! $result->success) {
+
+        return $this->error(
+
+            'JSON to TSV conversion failed.',
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+  return $this->response
+    ->download(
+        $result->zipPath,
+        null
+    )
+    ->setFileName(
+        "output_tsv.zip"
+    );
+}
+
+ public function jsonToMarkdown()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new JsonToMarkdownRequest(
+
+        content: (string) ($payload['content'] ?? '')
+
+    );
+
+    $service = new JsonToMarkdownService();
+
+    $result = $service->convert($requestDto);
+
+    if (! $result->success) {
+
+        return $this->error(
+
+            'JSON to Markdown conversion failed.',
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+return $this->response
+    ->download(
+        $result->zipPath,
+        null
+    )
+    ->setFileName(
+        "output_markdown.zip"
+    );
+}
+
+ public function jsonToHtml()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+
+    }
+
+    $requestDto = new JsonToHtmlRequest(
+
+        content: (string) ($payload['content'] ?? '')
+
+    );
+
+    $service = new JsonToHtmlService();
+
+    $result = $service->convert($requestDto);
+
+    if (! $result->success) {
+
+        return $this->error(
+
+            'JSON to Html conversion failed.',
+
+            $result->errors,
+
+            ResponseInterface::HTTP_BAD_REQUEST
+
+        );
+
+    }
+
+return $this->response
+    ->download(
+        $result->zipPath,
+        null
+    )
+    ->setFileName(
+        "output_html.zip"
     );
 }
 public function format()
