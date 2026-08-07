@@ -1,139 +1,115 @@
 <?php
-//namespace App\Modules\Text\Json\Operations\CsvToJson\Helpers;
+
 namespace App\Modules\Text\Json\Helpers;
+
+use App\Modules\Text\Json\Common\Reverse\InputResolver;
+use App\Modules\Text\Json\Common\Tabular\CsvParser;
 
 class CsvToJsonHelper
 {
-    public function convert(string $csv): array
+
+    protected InputResolver $resolver;
+
+    protected CsvParser $parser;
+
+    public function __construct()
     {
-        $csv = trim($csv);
 
-        if ($csv === '') {
+        $this->resolver =
 
-            return [];
+            new InputResolver();
 
-        }
+        $this->parser =
 
-        $lines = preg_split("/\r\n|\n|\r/", $csv);
+            new CsvParser();
 
-        if (count($lines) < 2) {
-
-            return [];
-
-        }
-
-        /*
-        ----------------------
-        Read Header
-        ----------------------
-        */
-
-       // $headers = str_getcsv(array_shift($lines));
-$headers = array_map('trim', str_getcsv(array_shift($lines)));
-        $result = [];
-
-        /*
-        ----------------------
-        Read Data
-        ----------------------
-        */
-
-        foreach ($lines as $line) {
-
-            if (trim($line) === '') {
-
-                continue;
-
-            }
-
-           // $values = str_getcsv($line);
-            $values = array_map('trim', str_getcsv($line));
-
-            while (count($values) < count($headers)) {
-
-    $values[] = '';
-
-}
-
-            $row = [];
-
-            foreach ($headers as $index => $header) {
-
-               $row[$header] =
-
-    $this->castValue(
-
-        $values[$index] ?? ''
-
-    );
-
-            }
-
-            $result[] = $row;
-
-        }
-
-        return $result;
     }
 
-    private function castValue(string $value): mixed
+  public function convert(
+
+    string $input,
+
+    bool $isZip = false
+
+): array
 {
-    $value = trim($value);
 
-    if ($value === '') {
+    $resolved =
 
-        return '';
+        $this->resolver->resolve(
 
-    }
+            $input,
 
-    if (is_numeric($value)) {
+            $isZip
 
-        return str_contains($value, '.')
-
-            ? (float)$value
-
-            : (int)$value;
-
-    }
-
-    if (strcasecmp($value, 'true') === 0) {
-
-        return true;
-
-    }
-
-    if (strcasecmp($value, 'false') === 0) {
-
-        return false;
-
-    }
-
-    if (strcasecmp($value, 'null') === 0) {
-
-        return null;
-
-    }
+        );
 
     if (
 
-        str_starts_with($value, '[')
+        $resolved["type"]
 
-        ||
+        ===
 
-        str_starts_with($value, '{')
+        "text"
 
     ) {
 
-        $decoded = json_decode($value, true);
+        return
 
-        if (json_last_error() === JSON_ERROR_NONE) {
+            $this->parser->parseContent(
 
-            return $decoded;
+                $resolved["content"]
 
-        }
+            );
 
     }
 
-    return $value;
+    /*
+    ZIP
+    */
+
+   $manifest =
+
+    $resolved["manifest"];
+
+$workingDirectory =
+
+    $resolved["workingDirectory"];
+
+$repository =
+
+    new EntityRepository();
+
+$loader =
+
+    new ReverseEntityLoader();
+
+$loader->load(
+
+    $repository,
+
+    $this->parser,
+
+    $manifest,
+
+    $workingDirectory
+
+);
+
+$rebuilder =
+
+    new JsonRebuilder();
+
+return
+
+    $rebuilder->rebuild(
+
+        $manifest,
+
+        $repository
+
+    );
+
 }
+
 }

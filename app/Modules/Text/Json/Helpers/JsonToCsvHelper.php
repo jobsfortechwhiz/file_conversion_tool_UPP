@@ -1,450 +1,638 @@
 <?php
 
-//namespace App\Modules\Text\Json\Operations\JsonToCsv\Helpers;
 namespace App\Modules\Text\Json\Helpers;
-use ZipArchive;
 
-use App\Modules\Text\Json\Common\Tabular\ReadableCsvBuilder;
+use ZipArchive;
 use App\Modules\Text\Json\Common\Tabular\FlattenedCsvBuilder;
+use App\Modules\Text\Json\Common\Package\ManifestBuilder;
 
 class JsonToCsvHelper
 {
-    private function normalizeData(array $data): array
-{
-    /*
-    Case 1
-    Root itself is an array of objects
-    */
+    public function convert(
+        array $json,
+        string $zipPath
+    ): void {
 
-    if (!$this->isAssociative($data)) {
+        $tempDir =
+            WRITEPATH .
+            "exports/csv_" .
+            uniqid();
 
-        return $data;
+        if (!is_dir($tempDir)) {
 
-    }
-
-    /*
-    Case 2
-    Find first nested indexed array
-    */
-
-    $array = $this->findFirstIndexedArray($data);
-
-    if ($array !== null) {
-
-        return $array;
-
-    }
-
-    /*
-    Case 3
-    Find sibling associative objects
-    */
-
-    $objects = $this->findSiblingObjects($data);
-
-    if ($objects !== null) {
-
-        return $objects;
-
-    }
-
-    /*
-    Case 4
-    Single object
-    */
-
-    return [$data];
-}
-
-private function findFirstIndexedArray(array $data): ?array
-{
-    foreach ($data as $value) {
-
-        if (!is_array($value)) {
-
-            continue;
-
+            mkdir(
+                $tempDir,
+                0777,
+                true
+            );
         }
 
-        if (!$this->isAssociative($value)) {
+        /*
+        --------------------------------
+        READABLE
+        --------------------------------
+        */
 
-            return $value;
+        $readableDir =
+            $tempDir .
+            "/readable";
 
-        }
-
-        $result = $this->findFirstIndexedArray($value);
-
-        if ($result !== null) {
-
-            return $result;
-
-        }
-
-    }
-
-    return null;
-}
-
-private function findSiblingObjects(array $data): ?array
-{
-    $objects = [];
-
-    foreach ($data as $value) {
-
-        if (!is_array($value)) {
-
-            $objects = [];
-
-            break;
-
-        }
-
-        if (!$this->isAssociative($value)) {
-
-            $objects = [];
-
-            break;
-
-        }
-
-        $objects[] = $value;
-    }
-
-    if (count($objects) >= 2) {
-
-        return $objects;
-
-    }
-
-    foreach ($data as $value) {
-
-        if (!is_array($value)) {
-
-            continue;
-
-        }
-
-        $result = $this->findSiblingObjects($value);
-
-        if ($result !== null) {
-
-            return $result;
-
-        }
-
-    }
-
-    return null;
-}
-
-public function convert(
-    array $json,
-    string $zipPath
-): void
-{
-
-    $tempDir =
-        WRITEPATH .
-        "exports/csv_" .
-        uniqid();
-
-    if(!is_dir($tempDir))
-    {
         mkdir(
-            $tempDir,
+            $readableDir,
             0777,
             true
         );
-    }
 
-    /*
-    --------------------------
-    readable folder
-    --------------------------
-    */
+        /*
+        Find the actual collection of
+        rows.
+        */
 
-    $readableDir =
-        $tempDir .
-        "/readable";
+        $table =
+            $this->normalizeData($json);
 
-    mkdir(
-        $readableDir,
-        0777,
-        true
-    );
+        $entityName =
+            $table["name"];
 
-    $readableBuilder =
-        new ReadableCsvBuilder();
+        $rows =
+            $table["rows"];
 
-    $readableBuilder->build(
+        /*
+        Create ONE CSV file.
+        */
 
-        $json,
+        $csvPath =
+            $readableDir .
+            DIRECTORY_SEPARATOR .
+            $entityName .
+            ".csv";
 
-        $readableDir
+        file_put_contents(
+            $csvPath,
+            $this->buildCsv($rows)
+        );
 
-    );
+        /*
+        --------------------------------
+        FLATTENED
+        --------------------------------
+        */
 
-    /*
-    --------------------------
-    flattened folder
-    --------------------------
-    */
+        $flattenedDir =
+            $tempDir .
+            "/flattened";
 
-    $flattenedDir =
-        $tempDir .
-        "/flattened";
+        mkdir(
+            $flattenedDir,
+            0777,
+            true
+        );
 
-    mkdir(
-        $flattenedDir,
-        0777,
-        true
-    );
+        $flattenedBuilder =
+            new FlattenedCsvBuilder();
 
-    $flattenBuilder =
-        new FlattenedCsvBuilder();
+        $flattenedBuilder->build(
+            $json,
+            $flattenedDir .
+            "/output_flattened.csv"
+        );
 
-    $flattenBuilder->build(
+        /*
+        --------------------------------
+        ZIP
+        --------------------------------
+        */
 
-        $json,
+        $zip =
+            new ZipArchive();
 
-        $flattenedDir .
-        "/output_flattened.csv"
+        $zip->open(
+            $zipPath,
+            ZipArchive::CREATE |
+            ZipArchive::OVERWRITE
+        );
 
-    );
+        $this->addFolder(
+            $zip,
+            $readableDir,
+            "readable"
+        );
 
-    /*
-    --------------------------
-    ZIP
-    --------------------------
-    */
+        $this->addFolder(
+            $zip,
+            $flattenedDir,
+            "flattened"
+        );
 
-    $zip =
-        new ZipArchive();
+        /*
+        --------------------------------
+        MANIFEST
+        --------------------------------
+        */
 
-    $zip->open(
+        $builder =
+            new ManifestBuilder();
 
-        $zipPath,
+        /*
+        IMPORTANT:
+        Do NOT use JsonEntityExtractor.
 
-        ZipArchive::CREATE
-        |
-        ZipArchive::OVERWRITE
+        We have exactly one readable
+        entity for this conversion.
+        */
 
-    );
+        $manifest =
+            $builder->build(
+                "json",
+                "csv",
+                [
+                    $entityName
+                ],
+                true,
+                true
+            );
 
-    $this->addFolder(
+        $manifestPath =
+            $tempDir .
+            "/manifest.json";
 
-        $zip,
-
-        $readableDir,
-
-        "readable"
-
-    );
-
-    $this->addFolder(
-
-        $zip,
-
-        $flattenedDir,
-
-        "flattened"
-
-    );
-
-    $zip->close();
-
-    $this->deleteFolder(
-        $tempDir
-    );
-
-}
-
-private function addFolder(
-    ZipArchive $zip,
-    string $folder,
-    string $zipFolder
-): void
-{
-
-    foreach(
-        scandir($folder)
-        as $file
-    ){
-
-        if(
-            $file=="." ||
-            $file==".."
-        ){
-            continue;
-        }
+        file_put_contents(
+            $manifestPath,
+            json_encode(
+                $manifest,
+                JSON_PRETTY_PRINT |
+                JSON_UNESCAPED_UNICODE
+            )
+        );
 
         $zip->addFile(
-
-            $folder .
-            "/" .
-            $file,
-
-            $zipFolder .
-            "/" .
-            $file
-
+            $manifestPath,
+            "manifest.json"
         );
 
+        $zip->close();
+
+        /*
+        Temporary folder can now
+        be removed.
+        */
+
+        $this->deleteFolder(
+            $tempDir
+        );
     }
 
-}
 
-private function deleteFolder(
-    string $dir
-): void
-{
+    /*
+    ==================================================
+    NORMALIZE JSON INTO ONE TABLE
+    ==================================================
+    */
 
-    if(!is_dir($dir))
-    {
-        return;
-    }
+    private function normalizeData(
+        array $data
+    ): array {
 
-    foreach(
-        scandir($dir)
-        as $item
-    ){
+        /*
+        --------------------------------
+        Case 1:
+        Root itself is an array of rows
+        --------------------------------
+        */
 
-        if(
-            $item=="." ||
-            $item==".."
-        ){
-            continue;
+        if (
+            !$this->isAssociative($data)
+        ) {
+
+            return [
+                "name" => "Data",
+                "rows" => $data
+            ];
         }
 
-        $path =
-            $dir .
-            "/" .
-            $item;
 
-        if(
-            is_dir($path)
-        ){
+        /*
+        --------------------------------
+        Case 2:
+        Find first nested indexed array
+        --------------------------------
+        */
 
-            $this->deleteFolder(
-                $path
+        foreach (
+            $data as $key => $value
+        ) {
+
+            if (
+                !is_array($value)
+            ) {
+
+                continue;
+            }
+
+
+            if (
+                !$this->isAssociative($value)
+            ) {
+
+                return [
+                    "name" =>
+                        $this->safeName(
+                            (string)$key
+                        ),
+
+                    "rows" =>
+                        $value
+                ];
+            }
+
+
+            $nested =
+                $this->findNestedRows(
+                    $value,
+                    (string)$key
+                );
+
+            if (
+                $nested !== null
+            ) {
+
+                return $nested;
+            }
+        }
+
+
+        /*
+        --------------------------------
+        Case 3:
+        Single JSON object
+        --------------------------------
+        */
+
+        return [
+            "name" => "Data",
+            "rows" => [
+                $data
+            ]
+        ];
+    }
+
+
+    /*
+    ==================================================
+    FIND NESTED ROW COLLECTION
+    ==================================================
+    */
+
+    private function findNestedRows(
+        array $data,
+        string $name
+    ): ?array {
+
+        foreach (
+            $data as $key => $value
+        ) {
+
+            if (
+                !is_array($value)
+            ) {
+
+                continue;
+            }
+
+
+            /*
+            Indexed array = collection
+            */
+
+            if (
+                !$this->isAssociative($value)
+            ) {
+
+                return [
+                    "name" =>
+                        $this->safeName(
+                            (string)$key
+                        ),
+
+                    "rows" =>
+                        $value
+                ];
+            }
+
+
+            $result =
+                $this->findNestedRows(
+                    $value,
+                    (string)$key
+                );
+
+            if (
+                $result !== null
+            ) {
+
+                return $result;
+            }
+        }
+
+        return null;
+    }
+
+
+    /*
+    ==================================================
+    BUILD CSV
+    ==================================================
+    */
+
+    private function buildCsv(
+        array $rows
+    ): string {
+
+        if (
+            empty($rows)
+        ) {
+
+            return "";
+        }
+
+        /*
+        Collect all headers.
+        */
+
+        $headers = [];
+
+        foreach (
+            $rows as $row
+        ) {
+
+            if (
+                !is_array($row)
+            ) {
+
+                continue;
+            }
+
+            foreach (
+                array_keys($row)
+                as $key
+            ) {
+
+                if (
+                    !in_array(
+                        $key,
+                        $headers,
+                        true
+                    )
+                ) {
+
+                    $headers[] = $key;
+                }
+            }
+        }
+
+
+        if (
+            empty($headers)
+        ) {
+
+            return "";
+        }
+
+
+        $stream =
+            fopen(
+                "php://temp",
+                "r+"
             );
 
-        }
-        else{
 
-            unlink($path);
-
-        }
-
-    }
-
-    rmdir($dir);
-
-}
-
-   private function buildCsv(array $rows): string
-{
-    /*
-    -------------------------
-    Collect all headers
-    -------------------------
-    */
-
-  $headers = [];
-
-foreach ($rows as $row) {
-
-    foreach (array_keys($row) as $key) {
-
-        if (!in_array($key, $headers, true)) {
-
-            $headers[] = $key;
-
-        }
-
-    }
-
-}
-
-    /*
-    -------------------------
-    Open memory stream
-    -------------------------
-    */
-
-    $stream = fopen(
-
-        'php://temp',
-
-        'r+'
-
-    );
-
-    /*
-    Header
-    */
-
-    fputcsv(
-
-        $stream,
-
-        $headers
-
-    );
-
-    /*
-    Rows
-    */
-
-    foreach ($rows as $row) {
-
-        $line = [];
-
-        foreach ($headers as $header) {
-
-            $value = $row[$header] ?? '';
-
-if (is_array($value)) {
-
-    $value = json_encode($value);
-
-}
-
-$line[] = $value;
-
-        }
+        /*
+        Header
+        */
 
         fputcsv(
-
             $stream,
-
-            $line
-
+            $headers
         );
 
+
+        /*
+        Rows
+        */
+
+        foreach (
+            $rows as $row
+        ) {
+
+            if (
+                !is_array($row)
+            ) {
+
+                continue;
+            }
+
+            $line = [];
+
+            foreach (
+                $headers as $header
+            ) {
+
+                $value =
+                    $row[$header]
+                    ??
+                    "";
+
+
+                /*
+                Arrays/objects inside a
+                CSV cell become JSON text.
+                */
+
+                if (
+                    is_array($value)
+                ) {
+
+                    $value =
+                        json_encode(
+                            $value,
+                            JSON_UNESCAPED_UNICODE
+                        );
+                }
+
+                elseif (
+                    is_bool($value)
+                ) {
+
+                    $value =
+                        $value
+                        ? "true"
+                        : "false";
+                }
+
+                elseif (
+                    $value === null
+                ) {
+
+                    $value = "";
+                }
+
+                $line[] = $value;
+            }
+
+            fputcsv(
+                $stream,
+                $line
+            );
+        }
+
+
+        rewind($stream);
+
+        $content =
+            stream_get_contents(
+                $stream
+            );
+
+        fclose($stream);
+
+        return $content;
     }
 
-    rewind($stream);
 
-$content = stream_get_contents($stream);
+    /*
+    ==================================================
+    SAFE FILE NAME
+    ==================================================
+    */
 
-fclose($stream);
+    private function safeName(
+        string $name
+    ): string {
 
-return $content;
-}
-
-    private function isAssociative(array $array): bool
-    {
-        return array_keys($array)
-
-            !==
-
-            range(
-
-                0,
-
-                count($array)-1
-
+        $name =
+            preg_replace(
+                '/[^A-Za-z0-9_-]/',
+                '_',
+                $name
             );
+
+        return
+            $name !== ""
+            ? $name
+            : "Data";
+    }
+
+
+    /*
+    ==================================================
+    ASSOCIATIVE CHECK
+    ==================================================
+    */
+
+    private function isAssociative(
+        array $array
+    ): bool {
+
+        return
+            array_keys($array)
+            !==
+            range(
+                0,
+                count($array) - 1
+            );
+    }
+
+
+    /*
+    ==================================================
+    ADD FOLDER TO ZIP
+    ==================================================
+    */
+
+    private function addFolder(
+        ZipArchive $zip,
+        string $folder,
+        string $zipFolder
+    ): void {
+
+        foreach (
+            scandir($folder)
+            as $file
+        ) {
+
+            if (
+                $file === "."
+                ||
+                $file === ".."
+            ) {
+
+                continue;
+            }
+
+            $zip->addFile(
+                $folder .
+                DIRECTORY_SEPARATOR .
+                $file,
+
+                $zipFolder .
+                "/" .
+                $file
+            );
+        }
+    }
+
+
+    /*
+    ==================================================
+    DELETE TEMPORARY FOLDER
+    ==================================================
+    */
+
+    private function deleteFolder(
+        string $dir
+    ): void {
+
+        if (
+            !is_dir($dir)
+        ) {
+
+            return;
+        }
+
+        foreach (
+            scandir($dir)
+            as $item
+        ) {
+
+            if (
+                $item === "."
+                ||
+                $item === ".."
+            ) {
+
+                continue;
+            }
+
+            $path =
+                $dir .
+                DIRECTORY_SEPARATOR .
+                $item;
+
+            if (
+                is_dir($path)
+            ) {
+
+                $this->deleteFolder(
+                    $path
+                );
+            }
+
+            else {
+
+                unlink($path);
+            }
+        }
+
+        rmdir($dir);
     }
 }

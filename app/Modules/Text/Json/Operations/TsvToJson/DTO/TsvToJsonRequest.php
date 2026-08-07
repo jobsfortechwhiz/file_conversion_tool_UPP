@@ -4,7 +4,11 @@ namespace App\Modules\Text\Json\Operations\TsvToJson\DTO;
 
 class TsvToJsonRequest
 {
+    public string $content = "";
+
     public function __construct(
-        public readonly string $content
-    ) {}
+        string $content = ""
+    ){
+        $this->content = $content;
+    }
 }

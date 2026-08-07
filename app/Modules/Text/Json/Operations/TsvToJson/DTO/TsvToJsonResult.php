@@ -4,13 +4,25 @@ namespace App\Modules\Text\Json\Operations\TsvToJson\DTO;
 
 class TsvToJsonResult
 {
+
+    public bool $success;
+
+    public string $json;
+
+    public array $errors;
+
     public function __construct(
+        bool $success,
+        string $json,
+        array $errors=[]
+    ){
 
-        public readonly bool $success,
+        $this->success = $success;
 
-        public readonly string $jsonContent,
+        $this->json = $json;
 
-        public readonly array $errors=[]
+        $this->errors = $errors;
 
-    ) {}
+    }
+
 }

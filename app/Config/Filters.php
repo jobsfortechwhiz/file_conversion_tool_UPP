@@ -106,5 +106,16 @@ class Filters extends BaseFilters
      *
      * @var array<string, array<string, list<string>>>
      */
-    public array $filters = [];
+  public array $filters = [
+
+    'cors' => [
+        'before' => [
+            'api/*'
+        ],
+        'after' => [
+            'api/*'
+        ]
+    ],
+
+];
 }

@@ -27,12 +27,12 @@ class HtmlToJsonValidator
 
 }
 
-        $headers = str_getHtml($lines[0]);
+        // $headers = str_getHtml($lines[0]);
 
-        if (empty($headers)) {
+        // if (empty($headers)) {
 
-            $errors[] = 'Html header is missing.';
-        }
+        //     $errors[] = 'Html header is missing.';
+        // }
 
         return $errors;
     }

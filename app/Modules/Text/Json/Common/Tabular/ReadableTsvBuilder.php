@@ -19,4 +19,11 @@ class ReadableTsvBuilder extends AbstractReadableBuilder
 
     }
 
+    private array $entityNames = [];
+
+public function getEntityNames(): array
+{
+    return $this->entityNames;
+}
+
 }

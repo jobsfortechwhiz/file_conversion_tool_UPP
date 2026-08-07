@@ -19,4 +19,8 @@ class ReadableHtmlBuilder extends AbstractReadableBuilder
 
     }
 
+    public function getEntityNames(): array
+{
+    return $this->entityNames;
+}
 }

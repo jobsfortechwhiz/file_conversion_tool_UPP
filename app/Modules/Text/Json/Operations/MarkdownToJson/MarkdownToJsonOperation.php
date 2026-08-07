@@ -2,85 +2,87 @@
 
 namespace App\Modules\Text\Json\Operations\MarkdownToJson;
 
-//use App\Modules\Shared\Helpers\MarkdownToJsonHelper;
+use App\Modules\Text\Json\Common\Tabular\MarkdownParser;
+
+use App\Modules\Text\Json\Common\JsonRebuilder;
 
 use App\Modules\Text\Json\Operations\MarkdownToJson\DTO\MarkdownToJsonRequest;
+
 use App\Modules\Text\Json\Operations\MarkdownToJson\DTO\MarkdownToJsonResult;
+
 use App\Modules\Text\Json\Operations\MarkdownToJson\Validators\MarkdownToJsonValidator;
-use App\Modules\Text\Json\Helpers\MarkdownToJsonHelper;
-use App\Modules\Text\Json\Operations\RemoveDuplicateKeys\Services\MarkdownToJsonService;
 
 class MarkdownToJsonOperation
 {
+
     private MarkdownToJsonValidator $validator;
 
     public function __construct()
     {
-        $this->validator = new MarkdownToJsonValidator();
+
+        $this->validator =
+
+            new MarkdownToJsonValidator();
+
     }
 
     public function execute(
-    MarkdownToJsonRequest $request
-): MarkdownToJsonResult
-{
-    $errors =
+        MarkdownToJsonRequest $request
+    ): MarkdownToJsonResult
+    {
 
-        $this->validator
+        $errors =
 
-            ->validate(
+            $this->validator->validate(
 
                 $request->content
 
             );
 
-    if (!empty($errors)) {
+        if(!empty($errors)){
 
-        return new MarkdownToJsonResult(
+            return new MarkdownToJsonResult(
 
-            false,
+                false,
 
-            '',
+                "",
 
-            $errors
+                $errors
 
-        );
+            );
+
+        }
+
+        $parser =
+
+            new MarkdownParser();
+
+        $rows =
+
+            $parser->parseContent(
+
+                $request->content
+
+            );
+
+       return new MarkdownToJsonResult(
+
+    true,
+
+    json_encode(
+
+        $rows,
+
+        JSON_PRETTY_PRINT
+        |
+        JSON_UNESCAPED_UNICODE
+
+    ),
+
+    []
+
+);
 
     }
-log_message('debug', $request->content);
-    $helper =
 
-        new MarkdownToJsonHelper();
-
-    $array =
-
-        $helper->convert(
-
-            $request->content
-
-        );
-
-    return new MarkdownToJsonResult(
-
-        true,
-
-        json_encode(
-
-            $array,
-
-            JSON_PRETTY_PRINT
-
-            |
-
-            JSON_UNESCAPED_UNICODE
-
-            |
-
-            JSON_UNESCAPED_SLASHES
-
-        ),
-
-        []
-
-    );
-}
 }

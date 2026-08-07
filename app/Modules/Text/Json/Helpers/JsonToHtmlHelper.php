@@ -1,448 +1,484 @@
 <?php
 
-//namespace App\Modules\Text\Json\Operations\JsonToTsv\Helpers;
 namespace App\Modules\Text\Json\Helpers;
-use ZipArchive;
 
-use App\Modules\Text\Json\Common\Tabular\ReadableHtmlBuilder;
-use App\Modules\Text\Json\Common\Tabular\FlattenedHtmlBuilder;
+use ZipArchive;
 
 class JsonToHtmlHelper
 {
-    private function normalizeData(array $data): array
-{
-    /*
-    Case 1
-    Root itself is an array of objects
-    */
+    public function convert(
+        array $json,
+        string $zipPath
+    ): void {
 
-    if (!$this->isAssociative($data)) {
+        /*
+        ---------------------------------
+        Normalize JSON into rows
+        ---------------------------------
+        */
 
-        return $data;
+        $rows = $this->normalizeData($json);
 
-    }
+        /*
+        ---------------------------------
+        Temporary directory
+        ---------------------------------
+        */
 
-    /*
-    Case 2
-    Find first nested indexed array
-    */
+        $tempDir =
+            WRITEPATH .
+            "exports/html_" .
+            uniqid();
 
-    $array = $this->findFirstIndexedArray($data);
+        if (!is_dir($tempDir)) {
 
-    if ($array !== null) {
-
-        return $array;
-
-    }
-
-    /*
-    Case 3
-    Find sibling associative objects
-    */
-
-    $objects = $this->findSiblingObjects($data);
-
-    if ($objects !== null) {
-
-        return $objects;
-
-    }
-
-    /*
-    Case 4
-    Single object
-    */
-
-    return [$data];
-}
-
-private function findFirstIndexedArray(array $data): ?array
-{
-    foreach ($data as $value) {
-
-        if (!is_array($value)) {
-
-            continue;
-
+            mkdir(
+                $tempDir,
+                0777,
+                true
+            );
         }
 
-        if (!$this->isAssociative($value)) {
+        /*
+        ---------------------------------
+        Readable HTML
+        ---------------------------------
+        */
 
-            return $value;
+        $readablePath =
+            $tempDir .
+            DIRECTORY_SEPARATOR .
+            "readable.html";
 
-        }
-
-        $result = $this->findFirstIndexedArray($value);
-
-        if ($result !== null) {
-
-            return $result;
-
-        }
-
-    }
-
-    return null;
-}
-
-private function findSiblingObjects(array $data): ?array
-{
-    $objects = [];
-
-    foreach ($data as $value) {
-
-        if (!is_array($value)) {
-
-            $objects = [];
-
-            break;
-
-        }
-
-        if (!$this->isAssociative($value)) {
-
-            $objects = [];
-
-            break;
-
-        }
-
-        $objects[] = $value;
-    }
-
-    if (count($objects) >= 2) {
-
-        return $objects;
-
-    }
-
-    foreach ($data as $value) {
-
-        if (!is_array($value)) {
-
-            continue;
-
-        }
-
-        $result = $this->findSiblingObjects($value);
-
-        if ($result !== null) {
-
-            return $result;
-
-        }
-
-    }
-
-    return null;
-}
-
-public function convert(
-    array $json,
-    string $zipPath
-): void
-{
-
-    $tempDir =
-        WRITEPATH .
-        "exports/Tsv_" .
-        uniqid();
-
-    if(!is_dir($tempDir))
-    {
-        mkdir(
-            $tempDir,
-            0777,
-            true
+        file_put_contents(
+            $readablePath,
+            $this->buildReadableHtml($rows)
         );
-    }
 
-    /*
-    --------------------------
-    readable folder
-    --------------------------
-    */
+        /*
+        ---------------------------------
+        Flattened HTML
+        ---------------------------------
+        */
 
-    $readableDir =
-        $tempDir .
-        "/readable";
+        $flattenedPath =
+            $tempDir .
+            DIRECTORY_SEPARATOR .
+            "flattened.html";
 
-    mkdir(
-        $readableDir,
-        0777,
-        true
-    );
-$readableBuilder =
-  new ReadableHtmlBuilder();
+        file_put_contents(
+            $flattenedPath,
+            $this->buildFlattenedHtml($rows)
+        );
 
-    $readableBuilder->build(
+        /*
+        ---------------------------------
+        Create ZIP
+        ---------------------------------
+        */
 
-        $json,
+        $zip = new ZipArchive();
 
-        $readableDir
+        if (
+            $zip->open(
+                $zipPath,
+                ZipArchive::CREATE |
+                ZipArchive::OVERWRITE
+            ) !== true
+        ) {
 
-    );
+            $this->deleteFolder($tempDir);
 
-    /*
-    --------------------------
-    flattened folder
-    --------------------------
-    */
-
-    $flattenedDir =
-        $tempDir .
-        "/flattened";
-
-    mkdir(
-        $flattenedDir,
-        0777,
-        true
-    );
-
-    $flattenBuilder =
-   new FlattenedHtmlBuilder();
-    $flattenBuilder->build(
-
-        $json,
-
-        $flattenedDir .
-        "/output_flattened.html"
-
-    );
-
-    /*
-    --------------------------
-    ZIP
-    --------------------------
-    */
-
-    $zip =
-        new ZipArchive();
-
-    $zip->open(
-
-        $zipPath,
-
-        ZipArchive::CREATE
-        |
-        ZipArchive::OVERWRITE
-
-    );
-
-    $this->addFolder(
-
-        $zip,
-
-        $readableDir,
-
-        "readable"
-
-    );
-
-    $this->addFolder(
-
-        $zip,
-
-        $flattenedDir,
-
-        "flattened"
-
-    );
-
-    $zip->close();
-
-    $this->deleteFolder(
-        $tempDir
-    );
-
-}
-
-private function addFolder(
-    ZipArchive $zip,
-    string $folder,
-    string $zipFolder
-): void
-{
-
-    foreach(
-        scandir($folder)
-        as $file
-    ){
-
-        if(
-            $file=="." ||
-            $file==".."
-        ){
-            continue;
+            throw new \RuntimeException(
+                "Unable to create ZIP file."
+            );
         }
 
         $zip->addFile(
-
-            $folder .
-            "/" .
-            $file,
-
-            $zipFolder .
-            "/" .
-            $file
-
+            $readablePath,
+            "readable.html"
         );
 
+        $zip->addFile(
+            $flattenedPath,
+            "flattened.html"
+        );
+
+        $zip->close();
+
+        /*
+        ---------------------------------
+        Remove temporary files
+        ---------------------------------
+        */
+
+        $this->deleteFolder($tempDir);
     }
 
-}
 
-private function deleteFolder(
-    string $dir
-): void
-{
+    /*
+    =================================
+    Normalize JSON
+    =================================
+    */
 
-    if(!is_dir($dir))
-    {
-        return;
-    }
+    private function normalizeData(
+        array $data
+    ): array {
 
-    foreach(
-        scandir($dir)
-        as $item
-    ){
+        /*
+        Root is already:
 
-        if(
-            $item=="." ||
-            $item==".."
-        ){
-            continue;
+        [
+            {...},
+            {...}
+        ]
+        */
+
+        if (!$this->isAssociative($data)) {
+
+            return $data;
         }
 
-        $path =
-            $dir .
-            "/" .
-            $item;
+        /*
+        Find first nested indexed array
+        */
 
-        if(
-            is_dir($path)
-        ){
-
-            $this->deleteFolder(
-                $path
+        $array =
+            $this->findFirstIndexedArray(
+                $data
             );
 
-        }
-        else{
+        if ($array !== null) {
 
-            unlink($path);
-
+            return $array;
         }
 
+        /*
+        Single object
+        */
+
+        return [$data];
     }
 
-    rmdir($dir);
 
-}
+    private function findFirstIndexedArray(
+        array $data
+    ): ?array {
 
-   private function buildTsv(array $rows): string
-{
-    /*
-    -------------------------
-    Collect all headers
-    -------------------------
-    */
+        foreach ($data as $value) {
 
-  $headers = [];
+            if (!is_array($value)) {
 
-foreach ($rows as $row) {
+                continue;
+            }
 
-    foreach (array_keys($row) as $key) {
+            if (!$this->isAssociative($value)) {
 
-        if (!in_array($key, $headers, true)) {
+                return $value;
+            }
 
-            $headers[] = $key;
+            $result =
+                $this->findFirstIndexedArray(
+                    $value
+                );
 
+            if ($result !== null) {
+
+                return $result;
+            }
         }
 
+        return null;
     }
 
+
+    /*
+    =================================
+    Readable HTML
+    =================================
+    */
+
+    private function buildReadableHtml(
+        array $rows
+    ): string {
+
+        if (empty($rows)) {
+
+            return "<!DOCTYPE html>
+<html>
+<head>
+<meta charset=\"UTF-8\">
+<title>JSON Data</title>
+</head>
+<body>
+<p>No data.</p>
+</body>
+</html>";
+        }
+
+        $headers = [];
+
+        foreach ($rows as $row) {
+
+            if (!is_array($row)) {
+
+                continue;
+            }
+
+            foreach (array_keys($row) as $key) {
+
+                if (
+                    !in_array(
+                        $key,
+                        $headers,
+                        true
+                    )
+                ) {
+
+                    $headers[] = $key;
+                }
+            }
+        }
+
+        $html = '<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>JSON Data</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
 }
 
-    /*
-    -------------------------
-    Open memory stream
-    -------------------------
-    */
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
 
-    $stream = fopen(
+th,
+td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: left;
+    vertical-align: top;
+}
 
-        'php://temp',
-
-        'r+'
-
-    );
-
-    /*
-    Header
-    */
-
-    fputTsv(
-
-        $stream,
-
-        $headers
-
-    );
-
-    /*
-    Rows
-    */
-
-    foreach ($rows as $row) {
-
-        $line = [];
+th {
+    background: #f2f2f2;
+}
+</style>
+</head>
+<body>
+<table>
+<thead>
+<tr>';
 
         foreach ($headers as $header) {
 
-            $value = $row[$header] ?? '';
-
-if (is_array($value)) {
-
-    $value = json_encode($value);
-
-}
-
-$line[] = $value;
-
+            $html .=
+                '<th>' .
+                htmlspecialchars(
+                    (string)$header,
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) .
+                '</th>';
         }
 
-        fputTsv(
+        $html .= '</tr>
+</thead>
+<tbody>';
 
-            $stream,
+        foreach ($rows as $row) {
 
-            $line
+            if (!is_array($row)) {
 
-        );
+                continue;
+            }
 
+            $html .= '<tr>';
+
+            foreach ($headers as $header) {
+
+                $value =
+                    $row[$header] ?? '';
+
+                if (is_array($value)) {
+
+                    $value =
+                        json_encode(
+                            $value,
+                            JSON_PRETTY_PRINT |
+                            JSON_UNESCAPED_UNICODE
+                        );
+                }
+
+                $html .=
+                    '<td>' .
+                    nl2br(
+                        htmlspecialchars(
+                            (string)$value,
+                            ENT_QUOTES,
+                            'UTF-8'
+                        )
+                    ) .
+                    '</td>';
+            }
+
+            $html .= '</tr>';
+        }
+
+        $html .= '</tbody>
+</table>
+</body>
+</html>';
+
+        return $html;
     }
 
-    rewind($stream);
 
-$content = stream_get_contents($stream);
+    /*
+    =================================
+    Flattened HTML
+    =================================
+    */
 
-fclose($stream);
+    private function buildFlattenedHtml(
+        array $rows
+    ): string {
 
-return $content;
-}
+        $flatRows = [];
 
-    private function isAssociative(array $array): bool
-    {
-        return array_keys($array)
+        foreach ($rows as $row) {
 
-            !==
+            if (!is_array($row)) {
 
-            range(
+                continue;
+            }
 
-                0,
+            $flatRows[] =
+                $this->flattenRow($row);
+        }
 
-                count($array)-1
-
+        return
+            $this->buildReadableHtml(
+                $flatRows
             );
     }
+
+
+    private function flattenRow(
+        array $row,
+        string $prefix = ''
+    ): array {
+
+        $result = [];
+
+        foreach ($row as $key => $value) {
+
+            $name =
+                $prefix === ''
+                ? (string)$key
+                : $prefix . "." . $key;
+
+            if (is_array($value)) {
+
+                if ($this->isAssociative($value)) {
+
+                    $nested =
+                        $this->flattenRow(
+                            $value,
+                            $name
+                        );
+
+                    foreach (
+                        $nested
+                        as $nestedKey => $nestedValue
+                    ) {
+
+                        $result[$nestedKey] =
+                            $nestedValue;
+                    }
+
+                } else {
+
+                    $result[$name] =
+                        json_encode(
+                            $value,
+                            JSON_UNESCAPED_UNICODE
+                        );
+                }
+
+            } else {
+
+                $result[$name] = $value;
+            }
+        }
+
+        return $result;
+    }
+
+
+    /*
+    =================================
+    Helpers
+    =================================
+    */
+
+    private function isAssociative(
+        array $array
+    ): bool {
+
+        return
+            array_keys($array)
+            !==
+            range(
+                0,
+                count($array) - 1
+            );
+    }
+
+
+    private function deleteFolder(
+        string $dir
+    ): void {
+
+        if (!is_dir($dir)) {
+
+            return;
+        }
+
+        foreach (
+            scandir($dir)
+            as $item
+        ) {
+
+            if (
+                $item === "." ||
+                $item === ".."
+            ) {
+
+                continue;
+            }
+
+            $path =
+                $dir .
+                DIRECTORY_SEPARATOR .
+                $item;
+
+            if (is_dir($path)) {
+
+                $this->deleteFolder($path);
+
+            } else {
+
+                unlink($path);
+            }
+        }
+
+        rmdir($dir);
+    }
 }
+

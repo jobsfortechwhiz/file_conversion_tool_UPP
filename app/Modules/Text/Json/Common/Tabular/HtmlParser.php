@@ -1,18 +1,30 @@
 <?php
 namespace App\Modules\Text\Json\Common\Tabular;
+use App\Modules\Text\Json\Common\Reverse\TableParserInterface;
 class HtmlParser
-    extends AbstractStructuredParser
+    extends AbstractStructuredParser implements TableParserInterface
 {
 
-    protected function extractRows(
-        string $file
-    ): array
-    {
+   protected function extractRows(
+    string $file
+): array
+{
 
-        /*
-        DOMDocument logic
-        */
+    return [];
 
-    }
+}
+
+public function parseContent(string $content): array
+{
+    $tmp = tempnam(sys_get_temp_dir(), 'html_');
+
+    file_put_contents($tmp, $content);
+
+    $rows = $this->parse($tmp);
+
+    unlink($tmp);
+
+    return $rows;
+}
 
 }

@@ -120,7 +120,13 @@ use App\Modules\Text\Json\Operations\JsonToMarkdown\DTO\JsonToMarkdownRequest;
 use App\Modules\Text\Json\Operations\JsonToMarkdown\Services\JsonToMarkdownService;
 
 
+use App\Modules\Text\Json\Operations\TsvToJson\DTO\TsvToJsonRequest;
+use App\Modules\Text\Json\Operations\TsvToJson\Services\TsvToJsonService;
+use App\Modules\Text\Json\Operations\MarkdownToJson\DTO\MarkdownToJsonRequest;
+use App\Modules\Text\Json\Operations\MarkdownToJson\Services\MarkdownToJsonService;
 
+use App\Modules\Text\Json\Operations\HtmlToJson\DTO\HtmlToJsonRequest;
+use App\Modules\Text\Json\Operations\HtmlToJson\Services\HtmlToJsonService;
 
 class JsonController extends BaseApiController
 {
@@ -2139,5 +2145,98 @@ public function excelToJson()
 
     );
 
+}
+
+public function tsvToJson()
+{
+/*
+    $request =
+
+        new TsvToJsonRequest(
+
+            $this->request
+
+                 ->getPost(
+
+                     "content"
+
+                 ) ?? ""
+
+        );
+        */
+        
+      $data = $this->request->getJSON(true);
+
+log_message('error', print_r($data, true));
+
+$request = new TsvToJsonRequest(
+    $data['content'] ?? ''
+);
+
+    $service =
+
+        new TsvToJsonService();
+
+    $result =
+
+        $service->convert(
+
+            $request
+
+        );
+
+    return
+
+        $this->response
+
+             ->setJSON(
+
+                 $result
+
+                 
+             );
+
+}
+
+public function markdownToJson()
+{
+    $data = $this->request->getJSON(true);
+
+    log_message(
+        'error',
+        'MarkdownToJson REQUEST: ' .
+        print_r($data, true)
+    );
+
+    $request = new MarkdownToJsonRequest(
+        $data['content'] ?? ''
+    );
+
+    $service = new MarkdownToJsonService();
+
+    $result = $service->convert($request);
+
+    return $this->response->setJSON($result);
+}
+
+public function htmlToJson()
+{
+    $data = $this->request->getJSON(true);
+
+    log_message(
+        'error',
+        'HtmlToJson REQUEST: ' .
+        print_r($data, true)
+    );
+
+    $request = new HtmlToJsonRequest(
+        $data['content'] ?? ''
+    );
+
+    $service = new HtmlToJsonService();
+
+    $result = $service->convert($request);
+
+    return $this->response->setJSON($result);
 }
 }

@@ -27,12 +27,12 @@ class MarkdownToJsonValidator
 
 }
 
-        $headers = str_getMarkdown($lines[0]);
+        // $headers = str_getMarkdown($lines[0]);
 
-        if (empty($headers)) {
+        // if (empty($headers)) {
 
-            $errors[] = 'Markdown header is missing.';
-        }
+        //     $errors[] = 'Markdown header is missing.';
+        // }
 
         return $errors;
     }

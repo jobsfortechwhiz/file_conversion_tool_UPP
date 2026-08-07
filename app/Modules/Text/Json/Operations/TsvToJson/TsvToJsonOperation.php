@@ -2,85 +2,87 @@
 
 namespace App\Modules\Text\Json\Operations\TsvToJson;
 
-//use App\Modules\Shared\Helpers\TsvToJsonHelper;
+use App\Modules\Text\Json\Common\Tabular\TsvParser;
+
+use App\Modules\Text\Json\Common\JsonRebuilder;
 
 use App\Modules\Text\Json\Operations\TsvToJson\DTO\TsvToJsonRequest;
+
 use App\Modules\Text\Json\Operations\TsvToJson\DTO\TsvToJsonResult;
+
 use App\Modules\Text\Json\Operations\TsvToJson\Validators\TsvToJsonValidator;
-use App\Modules\Text\Json\Helpers\TsvToJsonHelper;
-use App\Modules\Text\Json\Operations\RemoveDuplicateKeys\Services\TsvToJsonService;
 
 class TsvToJsonOperation
 {
+
     private TsvToJsonValidator $validator;
 
     public function __construct()
     {
-        $this->validator = new TsvToJsonValidator();
+
+        $this->validator =
+
+            new TsvToJsonValidator();
+
     }
 
     public function execute(
-    TsvToJsonRequest $request
-): TsvToJsonResult
-{
-    $errors =
+        TsvToJsonRequest $request
+    ): TsvToJsonResult
+    {
 
-        $this->validator
+        $errors =
 
-            ->validate(
+            $this->validator->validate(
 
                 $request->content
 
             );
 
-    if (!empty($errors)) {
+        if(!empty($errors)){
 
-        return new TsvToJsonResult(
+            return new TsvToJsonResult(
 
-            false,
+                false,
 
-            '',
+                "",
 
-            $errors
+                $errors
 
-        );
+            );
+
+        }
+
+        $parser =
+
+            new TsvParser();
+
+        $rows =
+
+            $parser->parseContent(
+
+                $request->content
+
+            );
+
+       return new TsvToJsonResult(
+
+    true,
+
+    json_encode(
+
+        $rows,
+
+        JSON_PRETTY_PRINT
+        |
+        JSON_UNESCAPED_UNICODE
+
+    ),
+
+    []
+
+);
 
     }
-log_message('debug', $request->content);
-    $helper =
 
-        new TsvToJsonHelper();
-
-    $array =
-
-        $helper->convert(
-
-            $request->content
-
-        );
-
-    return new TsvToJsonResult(
-
-        true,
-
-        json_encode(
-
-            $array,
-
-            JSON_PRETTY_PRINT
-
-            |
-
-            JSON_UNESCAPED_UNICODE
-
-            |
-
-            JSON_UNESCAPED_SLASHES
-
-        ),
-
-        []
-
-    );
-}
 }

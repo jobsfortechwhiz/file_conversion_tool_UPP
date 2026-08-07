@@ -18,5 +18,8 @@ class ReadableCsvBuilder extends AbstractReadableBuilder
         return new CsvWriter();
 
     }
-
+public function getEntityNames(): array
+{
+    return $this->entityNames;
+}
 }

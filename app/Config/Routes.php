@@ -534,6 +534,50 @@ $routes->options(
 
 );
 
+$routes->options(
+
+    "json/tsv-to-json",
+
+    static fn()=>service("response")
+
+);
+
+$routes->post(
+
+    'json/tsv-to-json',
+
+    'Api\Text\JsonController::tsvToJson'
+
+);
+
+$routes->options(
+
+    "json/markdown-to-json",
+
+    static fn()=>service("response")
+
+);
+
+$routes->post(
+
+    'json/markdown-to-json',
+
+    'Api\Text\JsonController::markdownToJson'
+
+);
+
+$routes->options(
+
+    "json/html-to-json",
+
+    static fn()=>service("response")
+
+);
+
+$routes->post(
+    'json/html-to-json',
+    'Api\Text\JsonController::htmlToJson'
+);
 
 });
 
