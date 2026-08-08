@@ -4,7 +4,7 @@ namespace App\Modules\Text\Json\Operations\JsonToBson;
 
 use App\Modules\Text\Json\Operations\JsonToBson\DTO\JsonToBsonRequest;
 use App\Modules\Text\Json\Operations\JsonToBson\Validators\JsonToBsonValidator;
-use App\Modules\Text\Json\Operations\JsonToBson\Helpers\JsonToBsonHelper;
+use App\Modules\Text\Json\Helpers\JsonToBsonHelper;
 
 class JsonToBsonOperation
 {
@@ -13,33 +13,22 @@ class JsonToBsonOperation
         private JsonToBsonHelper $helper
     ) {
     }
+public function execute(
+    JsonToBsonRequest $request
+): string {
 
-    public function execute(
-        JsonToBsonRequest $request
-    ): string {
+    $validation = $this->validator->validate(
+        $request->content
+    );
 
-        $content = trim($request->content);
-
-        if ($content === '') {
-            throw new \InvalidArgumentException(
-                'JSON content cannot be empty.'
-            );
-        }
-
-        /*
-         * Validate JSON.
-         */
-        $validation = $this->validator->validate($content);
-
-        if (!$validation['valid']) {
-            throw new \InvalidArgumentException(
-                implode("\n", $validation['errors'])
-            );
-        }
-
-        /*
-         * Convert JSON -> BSON.
-         */
-        return $this->helper->convert($content);
+    if (!$validation['valid']) {
+        throw new \InvalidArgumentException(
+            implode("\n", $validation['errors'])
+        );
     }
+
+    return $this->helper->convert(
+        $request->content
+    );
+}
 }

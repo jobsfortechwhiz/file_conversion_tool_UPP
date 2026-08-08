@@ -1,14 +1,11 @@
 <?php
 
-namespace App\Modules\Text\Json\Operations\JsonToBson\Helpers;
+namespace App\Modules\Text\Json\Helpers;
 
 use MongoDB\BSON\Document;
 
 class JsonToBsonHelper
 {
-    /**
-     * Convert JSON text to BSON binary.
-     */
     public function convert(string $json): string
     {
         $json = trim($json);
@@ -19,35 +16,25 @@ class JsonToBsonHelper
             );
         }
 
-        try {
+        $data = json_decode(
+            $json,
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
 
-            $data = json_decode(
-                $json,
-                true,
-                512,
-                JSON_THROW_ON_ERROR
-            );
-
-        } catch (\JsonException $e) {
-
-            throw new \InvalidArgumentException(
-                'Invalid JSON: ' . $e->getMessage()
-            );
-        }
-
-        /*
-         * BSON top level must be a document/object.
-         *
-         * If JSON root is an array, preserve it inside
-         * a "data" property.
-         */
         if (!is_array($data)) {
-
             throw new \InvalidArgumentException(
                 'JSON root must be an object or array.'
             );
         }
 
+        /*
+         * BSON represents a document.
+         *
+         * If JSON root is an array,
+         * wrap it inside "data".
+         */
         if (!$this->isAssociative($data)) {
 
             $data = [
@@ -56,10 +43,15 @@ class JsonToBsonHelper
         }
 
         /*
-         * IMPORTANT:
-         * toBSON() returns the actual BSON binary.
+         * PHP array -> BSON Document
          */
-        return Document::fromPHP($data)->toBSON();
+        $document = Document::fromPHP($data);
+
+        /*
+         * Document::__toString() returns
+         * the BSON binary representation.
+         */
+        return (string) $document;
     }
 
     private function isAssociative(array $array): bool
@@ -68,11 +60,7 @@ class JsonToBsonHelper
             return false;
         }
 
-        return array_keys($array)
-            !==
-            range(
-                0,
-                count($array) - 1
-            );
+        return array_keys($array) !==
+            range(0, count($array) - 1);
     }
 }
