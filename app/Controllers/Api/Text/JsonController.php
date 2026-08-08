@@ -128,11 +128,38 @@ use App\Modules\Text\Json\Operations\MarkdownToJson\Services\MarkdownToJsonServi
 use App\Modules\Text\Json\Operations\HtmlToJson\DTO\HtmlToJsonRequest;
 use App\Modules\Text\Json\Operations\HtmlToJson\Services\HtmlToJsonService;
 
+use App\Modules\Text\Json\Operations\BsonToJson\BsonToJsonOperation;
+use App\Modules\Text\Json\Operations\BsonToJson\DTO\BsonToJsonRequest;
+use App\Modules\Text\Json\Operations\BsonToJson\Validators\BsonToJsonValidator;
+
+
+use App\Modules\Text\Json\Operations\JsonToBson\JsonToBsonOperation;
+use App\Modules\Text\Json\Operations\JsonToBson\DTO\JsonToBsonRequest;
+use App\Modules\Text\Json\Operations\JsonToBson\Services\JsonToBsonService;
+use App\Modules\Text\Json\Operations\JsonToBson\Validators\JsonToBsonValidator;
+
+
+
 class JsonController extends BaseApiController
 {
     /**
      * API Status
      */
+
+    private JsonToBsonService $jsonToBsonService;
+
+    public function __construct()
+    {
+        $validator = new JsonToBsonValidator();
+
+        $operation = new JsonToBsonOperation(
+            $validator
+        );
+
+        $this->jsonToBsonService = new JsonToBsonService(
+            $operation
+        );
+    }
     public function index()
     {
         return $this->success([
@@ -2238,5 +2265,186 @@ public function htmlToJson()
     $result = $service->convert($request);
 
     return $this->response->setJSON($result);
+}
+
+public function bsonToJson()
+{
+    try {
+
+        $content =
+            $this->request->getBody();
+
+        if ($content === '') {
+
+            $content =
+                $this->request
+                    ->getPost('content');
+        }
+
+        $validator =
+            new BsonToJsonValidator();
+
+        $operation =
+            new BsonToJsonOperation(
+                $validator
+            );
+
+        $request =
+            new BsonToJsonRequest(
+                $content
+            );
+
+        $jsonContent =
+            $operation->execute(
+                $request
+            );
+
+        return $this->response->setJSON([
+            'success' => true,
+            'jsonContent' => $jsonContent,
+            'errors' => []
+        ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'BsonToJson ERROR: '
+            . $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'jsonContent' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
+    }
+}
+
+/*
+public function jsonToBson()
+{
+    try {
+
+        $body =
+            $this->request->getJSON(
+                true
+            );
+
+        $content =
+            $body['content']
+            ?? '';
+
+        $validator =
+            new JsonToBsonValidator();
+
+        $operation =
+            new JsonToBsonOperation(
+                $validator
+            );
+
+        $request =
+            new JsonToBsonRequest(
+                $content
+            );
+
+        $bson =
+            $operation->execute(
+                $request
+            );
+
+        return $this->response->setJSON([
+            'success' => true,
+            'bsonContent' => base64_encode(
+                $bson
+            ),
+            'filename' => 'converted.bson',
+            'errors' => []
+        ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'JsonToBson ERROR: '
+            . $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'bsonContent' => '',
+                'filename' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
+    }
+}
+    */
+
+public function jsonToBson()
+{
+    try {
+
+        $content = $this->request->getPost('content');
+
+        log_message(
+            'error',
+            'JsonToBson CONTENT RECEIVED: ' . $content
+        );
+
+        if (!$content) {
+
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    'success' => false,
+                    'bsonContent' => '',
+                    'filename' => '',
+                    'errors' => [
+                        'JSON content is empty.'
+                    ]
+                ]);
+        }
+
+        $request = new JsonToBsonRequest(
+            $content
+        );
+
+        $bson = $this->jsonToBsonService->convert(
+            $request
+        );
+
+        return $this->response->setJSON([
+            'success' => true,
+            'bsonContent' => base64_encode($bson),
+            'filename' => 'output.bson',
+            'errors' => []
+        ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'error',
+            'JsonToBson ERROR: ' . $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(500)
+            ->setJSON([
+                'success' => false,
+                'bsonContent' => '',
+                'filename' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
+    }
 }
 }

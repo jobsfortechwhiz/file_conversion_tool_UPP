@@ -1,0 +1,16 @@
+<?php
+namespace App\Modules\Text\Json\Operations\BsonToJson\DTO;
+
+class BsonToJsonResult
+{
+    public function __construct(
+
+        public readonly bool $success,
+
+        public readonly string $jsonContent,
+
+        public readonly array $errors = []
+
+    ) {}
+
+}

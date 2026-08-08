@@ -579,6 +579,29 @@ $routes->post(
     'Api\Text\JsonController::htmlToJson'
 );
 
+$routes->post(
+    'json/bson-to-json',
+    'Api\Text\JsonController::bsonToJson'
+);
+$routes->options(
+
+    "json/bson-to-json",
+
+    static fn()=>service("response")
+
+);
+$routes->options(
+
+    "json/json-to-bson",
+
+    static fn()=>service("response")
+
+);
+
+$routes->post(
+    'json/json-to-bson',
+    'Api\Text\JsonController::jsonToBson'
+);
 });
 
 });
