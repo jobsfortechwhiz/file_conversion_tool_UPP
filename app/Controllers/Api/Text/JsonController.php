@@ -143,11 +143,77 @@ use App\Modules\Text\Json\Operations\JsonToBson\JsonToBsonOperation;
 use App\Modules\Text\Json\Operations\JsonToBson\Services\JsonToBsonService;
 use App\Modules\Text\Json\Helpers\JsonToBsonHelper;
 
+use App\Modules\Text\Json\Operations\JsonToPython\DTO\JsonToPythonRequest;
+use App\Modules\Text\Json\Helpers\JsonToPythonHelper;
+use App\Modules\Text\Json\Operations\JsonToPython\JsonToPythonOperation;
+use App\Modules\Text\Json\Operations\JsonToPython\Services\JsonToPythonService;
+use App\Modules\Text\Json\Operations\JsonToPython\Validators\JsonToPythonValidator;
+
+use App\Modules\Text\Json\Helpers\PythonToJsonHelper;
+use App\Modules\Text\Json\Operations\PythonToJson\DTO\PythonToJsonRequest;
+use App\Modules\Text\Json\Operations\PythonToJson\PythonToJsonOperation;
+use App\Modules\Text\Json\Operations\PythonToJson\Services\PythonToJsonService;
+use App\Modules\Text\Json\Operations\PythonToJson\Validators\PythonToJsonValidator;
+
+use App\Modules\Text\Json\Helpers\JavaScriptToJsonHelper;
+
+use App\Modules\Text\Json\Operations\JavaScriptToJson\DTO\JavaScriptToJsonRequest;
+
+use App\Modules\Text\Json\Operations\JavaScriptToJson\JavaScriptToJsonOperation;
+
+use App\Modules\Text\Json\Operations\JavaScriptToJson\Services\JavaScriptToJsonService;
+
+use App\Modules\Text\Json\Operations\JavaScriptToJson\Validators\JavaScriptToJsonValidator;
+
+use App\Modules\Text\Json\Helpers\JsonToJavaScriptHelper;
+use App\Modules\Text\Json\Helpers\JsonToTypeScriptHelper;
+use App\Modules\Text\Json\Helpers\TypeScriptToJsonHelper;
+use App\Modules\Text\Json\Helpers\JsonToCSharpHelper;
+use App\Modules\Text\Json\Helpers\CSharpToJsonHelper;
+
+use App\Modules\Text\Json\Operations\JsonToJavaScript\JsonToJavaScriptOperation;
+use App\Modules\Text\Json\Operations\JsonToTypeScript\JsonToTypeScriptOperation;
+use App\Modules\Text\Json\Operations\TypeScriptToJson\TypeScriptToJsonOperation;
+use App\Modules\Text\Json\Operations\JsonToCSharp\JsonToCSharpOperation;
+use App\Modules\Text\Json\Operations\CSharpToJson\CSharpToJsonOperation;
+
+use App\Modules\Text\Json\Operations\JsonToJavaScript\DTO\JsonToJavaScriptRequest;
+use App\Modules\Text\Json\Operations\JsonToTypeScript\DTO\JsonToTypeScriptRequest;
+use App\Modules\Text\Json\Operations\TypeScriptToJson\DTO\TypeScriptToJsonRequest;
+use App\Modules\Text\Json\Operations\JsonToCSharp\DTO\JsonToCSharpRequest;
+use App\Modules\Text\Json\Operations\CSharpToJson\DTO\CSharpToJsonRequest;
+
+use App\Modules\Text\Json\Operations\JsonToJavaScript\Validators\JsonToJavaScriptValidator;
+use App\Modules\Text\Json\Operations\JsonToTypeScript\Validators\JsonToTypeScriptValidator;
+use App\Modules\Text\Json\Operations\TypeScriptToJson\Validators\TypeScriptToJsonValidator;
+use App\Modules\Text\Json\Operations\JsonToCSharp\Validators\JsonToCSharpValidator;
+use App\Modules\Text\Json\Operations\CSharpToJson\Validators\CSharpToJsonValidator;
+
+use App\Modules\Text\Json\Operations\JsonToJavaScript\Services\JsonToJavaScriptService;
+use App\Modules\Text\Json\Operations\JsonToTypeScript\Services\JsonToTypeScriptService;
+use App\Modules\Text\Json\Operations\TypeScriptToJson\Services\TypeScriptToJsonService;
+use App\Modules\Text\Json\Operations\JsonToCSharp\Services\JsonToCSharpService;
+use App\Modules\Text\Json\Operations\CSharpToJson\Services\CSharpToJsonService;
+
 
 class JsonController extends BaseApiController
 {
   private JsonToBsonService $jsonToBsonService;
   private BsonToJsonService $bsonToJsonService;
+  private JsonToPythonService $jsonToPythonService;
+  private PythonToJsonService $pythonToJsonService;
+  private JavaScriptToJsonService $jsToJsonService;
+
+  private JsonToJavaScriptService $jsonToJavaScriptService;
+
+private JsonToTypeScriptService $jsonToTypeScriptService;
+
+private TypeScriptToJsonService $typeScriptToJsonService;
+
+private JsonToCSharpService $jsonToCSharpService;
+
+private CSharpToJsonService $cSharpToJsonService;
+
 
 public function __construct()
 {
@@ -186,6 +252,159 @@ public function __construct()
         new BsonToJsonService(
             $bsonToJsonOperation
         );
+
+        $pythonValidator = new JsonToPythonValidator();
+
+$pythonHelper = new JsonToPythonHelper();
+
+$pythonOperation = new JsonToPythonOperation(
+    $pythonValidator,
+    $pythonHelper
+);
+
+$this->jsonToPythonService =
+    new JsonToPythonService(
+        $pythonOperation
+    );
+
+    $pythonToJsonValidator = new PythonToJsonValidator();
+
+$pythonToJsonHelper = new PythonToJsonHelper();
+
+$pythonToJsonOperation = new PythonToJsonOperation(
+    $pythonToJsonValidator,
+    $pythonToJsonHelper
+);
+
+$this->pythonToJsonService = new PythonToJsonService(
+    $pythonToJsonOperation
+);
+
+$jsToJsonValidator =
+    new JavaScriptToJsonValidator();
+
+$jsToJsonHelper =
+    new JavaScriptToJsonHelper();
+
+$jsToJsonOperation =
+    new JavaScriptToJsonOperation(
+        $jsToJsonValidator,
+        $jsToJsonHelper
+    );
+
+$this->jsToJsonService =
+    new JavaScriptToJsonService(
+        $jsToJsonOperation
+    );
+
+    // =========================
+// JSON → JAVASCRIPT
+// =========================
+
+$jsonToJavaScriptValidator =
+    new JsonToJavaScriptValidator();
+
+$jsonToJavaScriptHelper =
+    new JsonToJavaScriptHelper();
+
+$jsonToJavaScriptOperation =
+    new JsonToJavaScriptOperation(
+        $jsonToJavaScriptValidator,
+        $jsonToJavaScriptHelper
+    );
+
+$this->jsonToJavaScriptService =
+    new JsonToJavaScriptService(
+        $jsonToJavaScriptOperation
+    );
+
+
+// =========================
+// JSON → TYPESCRIPT
+// =========================
+
+$jsonToTypeScriptValidator =
+    new JsonToTypeScriptValidator();
+
+$jsonToTypeScriptHelper =
+    new JsonToTypeScriptHelper();
+
+$jsonToTypeScriptOperation =
+    new JsonToTypeScriptOperation(
+        $jsonToTypeScriptValidator,
+        $jsonToTypeScriptHelper
+    );
+
+$this->jsonToTypeScriptService =
+    new JsonToTypeScriptService(
+        $jsonToTypeScriptOperation
+    );
+
+
+// =========================
+// TYPESCRIPT → JSON
+// =========================
+
+$typeScriptToJsonValidator =
+    new TypeScriptToJsonValidator();
+
+$typeScriptToJsonHelper =
+    new TypeScriptToJsonHelper();
+
+$typeScriptToJsonOperation =
+    new TypeScriptToJsonOperation(
+        $typeScriptToJsonValidator,
+        $typeScriptToJsonHelper
+    );
+
+$this->typeScriptToJsonService =
+    new TypeScriptToJsonService(
+        $typeScriptToJsonOperation
+    );
+
+
+// =========================
+// JSON → CSHARP
+// =========================
+
+$jsonToCSharpValidator =
+    new JsonToCSharpValidator();
+
+$jsonToCSharpHelper =
+    new JsonToCSharpHelper();
+
+$jsonToCSharpOperation =
+    new JsonToCSharpOperation(
+        $jsonToCSharpValidator,
+        $jsonToCSharpHelper
+    );
+
+$this->jsonToCSharpService =
+    new JsonToCSharpService(
+        $jsonToCSharpOperation
+    );
+
+
+// =========================
+// CSHARP → JSON
+// =========================
+
+$cSharpToJsonValidator =
+    new CSharpToJsonValidator();
+
+$cSharpToJsonHelper =
+    new CSharpToJsonHelper();
+
+$cSharpToJsonOperation =
+    new CSharpToJsonOperation(
+        $cSharpToJsonValidator,
+        $cSharpToJsonHelper
+    );
+
+$this->cSharpToJsonService =
+    new CSharpToJsonService(
+        $cSharpToJsonOperation
+    );
 }
     public function index()
     {
@@ -2426,6 +2645,561 @@ public function jsonToBson()
             ->setJSON([
                 'success' => false,
                 'bsonBase64' => '',
+                'filename' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
+    }
+}
+
+public function jsonToPython()
+{
+    try {
+
+        $content = '';
+
+        if ($this->request->getFile('file')) {
+
+            $file = $this->request->getFile('file');
+
+            if (!$file->isValid()) {
+
+                throw new \InvalidArgumentException(
+                    'Invalid uploaded file.'
+                );
+            }
+
+            $content =
+                file_get_contents(
+                    $file->getTempName()
+                );
+
+        } else {
+
+            $content =
+                $this->request->getPost(
+                    'content'
+                ) ?? '';
+        }
+
+        log_message(
+            'error',
+            'JsonToPython CONTENT RECEIVED: ' .
+            $content
+        );
+
+        $request =
+            new JsonToPythonRequest(
+                $content
+            );
+
+        $pythonContent =
+            $this->jsonToPythonService
+                ->convert($request);
+
+        return $this->response->setJSON([
+            'success' => true,
+            'pythonContent' => $pythonContent,
+            'filename' => 'output.py',
+            'errors' => []
+        ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'JsonToPython ERROR: ' .
+            $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'pythonContent' => '',
+                'filename' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
+    }
+}
+
+public function pythonToJson()
+{
+    try {
+
+        $content = '';
+
+        /*
+         * Existing textarea input
+         */
+        if ($this->request->getPost('content') !== null) {
+
+            $content =
+                (string) $this->request->getPost('content');
+
+        }
+
+        /*
+         * Existing file input
+         */
+        $file = $this->request->getFile('file');
+
+        if (
+            $file &&
+            $file->isValid() &&
+            !$file->hasMoved()
+        ) {
+
+            $content =
+                file_get_contents(
+                    $file->getTempName()
+                );
+        }
+
+        log_message(
+            'error',
+            'PythonToJson CONTENT RECEIVED: ' . $content
+        );
+
+        $request =
+            new PythonToJsonRequest(
+                $content
+            );
+
+        $json =
+            $this->pythonToJsonService->convert(
+                $request
+            );
+
+        return $this->response
+            ->setStatusCode(200)
+            ->setJSON([
+                'success' => true,
+                'jsonContent' => $json,
+                'filename' => 'output.json',
+                'errors' => []
+            ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'PythonToJson ERROR: ' .
+            $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'jsonContent' => '',
+                'filename' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
+    }
+}
+
+public function jsToJson()
+{
+    try {
+
+        $content = '';
+
+        /*
+         * Textarea
+         */
+        if (
+            $this->request->getPost('content') !== null
+        ) {
+
+            $content =
+                (string) $this->request->getPost(
+                    'content'
+                );
+        }
+
+        /*
+         * File
+         */
+        $file =
+            $this->request->getFile('file');
+
+        if (
+            $file &&
+            $file->isValid() &&
+            !$file->hasMoved()
+        ) {
+
+            $content =
+                file_get_contents(
+                    $file->getTempName()
+                );
+        }
+
+        log_message(
+            'error',
+            'JsToJson CONTENT RECEIVED: ' . $content
+        );
+
+        $request =
+            new JavaScriptToJsonRequest(
+                $content
+            );
+
+        $json =
+            $this->jsToJsonService->convert(
+                $request
+            );
+
+        return $this->response
+            ->setStatusCode(200)
+            ->setJSON([
+                'success' => true,
+                'jsonContent' => $json,
+                'filename' => 'output.json',
+                'errors' => []
+            ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'JsToJson ERROR: ' .
+            $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'jsonContent' => '',
+                'filename' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
+    }
+}
+
+public function jsonToJavaScript()
+{
+    try {
+
+        $content = '';
+
+        if ($this->request->getPost('content') !== null) {
+            $content =
+                (string) $this->request->getPost('content');
+        }
+
+        $file = $this->request->getFile('file');
+
+        if (
+            $file &&
+            $file->isValid() &&
+            !$file->hasMoved()
+        ) {
+            $content =
+                file_get_contents(
+                    $file->getTempName()
+                );
+        }
+
+        log_message(
+            'error',
+            'JsonToJavaScript CONTENT RECEIVED: ' . $content
+        );
+
+        $request =
+            new JsonToJavaScriptRequest($content);
+
+        $javascript =
+            $this->jsonToJavaScriptService->convert(
+                $request
+            );
+
+            log_message(
+    'error',
+    'JSON TO JAVASCRIPT GENERATED: ' . $javascript
+);
+
+        return $this->response
+            ->setStatusCode(200)
+            ->setJSON([
+                'success' => true,
+                'javascriptContent' => $javascript,
+                'filename' => 'output.js',
+                'errors' => []
+            ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'JsonToJavaScript ERROR: ' .
+            $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'javascriptContent' => '',
+                'filename' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
+    }
+}
+
+public function jsonToTypeScript()
+{
+    try {
+
+        $content =
+            (string) ($this->request->getPost('content') ?? '');
+
+        $file = $this->request->getFile('file');
+
+        if (
+            $file &&
+            $file->isValid() &&
+            !$file->hasMoved()
+        ) {
+            $content =
+                file_get_contents(
+                    $file->getTempName()
+                );
+        }
+
+         log_message(
+            'error',
+            'JsonToTypeScript CONTENT RECEIVED: ' . $content
+        );
+
+        $request =
+            new JsonToTypeScriptRequest($content);
+
+        $typescript =
+            $this->jsonToTypeScriptService->convert(
+                $request
+            );
+
+            log_message(
+    'error',
+    'JSON TO TYPESCRIPT GENERATED: ' . $typescript
+);
+        return $this->response
+            ->setStatusCode(200)
+            ->setJSON([
+                'success' => true,
+                'typescriptContent' => $typescript,
+                'filename' => 'output.ts',
+                'errors' => []
+            ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'JsonToTypeScript ERROR: ' .
+            $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'typescriptContent' => '',
+                'filename' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
+    }
+}
+public function typeScriptToJson()
+{
+    try {
+
+        $content =
+            (string) ($this->request->getPost('content') ?? '');
+
+        $file = $this->request->getFile('file');
+
+        if (
+            $file &&
+            $file->isValid() &&
+            !$file->hasMoved()
+        ) {
+            $content =
+                file_get_contents(
+                    $file->getTempName()
+                );
+        }
+
+        $request =
+            new TypeScriptToJsonRequest($content);
+
+        $json =
+            $this->typeScriptToJsonService->convert(
+                $request
+            );
+
+        return $this->response
+            ->setStatusCode(200)
+            ->setJSON([
+                'success' => true,
+                'jsonContent' => $json,
+                'filename' => 'output.json',
+                'errors' => []
+            ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'TypeScriptToJson ERROR: ' .
+            $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'jsonContent' => '',
+                'filename' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
+    }
+}
+
+public function jsonToCSharp()
+{
+    try {
+
+        $content =
+            (string) ($this->request->getPost('content') ?? '');
+
+        $file = $this->request->getFile('file');
+
+        if (
+            $file &&
+            $file->isValid() &&
+            !$file->hasMoved()
+        ) {
+            $content =
+                file_get_contents(
+                    $file->getTempName()
+                );
+        }
+
+         log_message(
+            'error',
+            'JsonToCSharp CONTENT RECEIVED: ' . $content
+        );
+
+        $request =
+            new JsonToCSharpRequest($content);
+
+        $csharp =
+            $this->jsonToCSharpService->convert(
+                $request
+            );
+
+            log_message(
+    'error',
+    'JSON TO CSHARP GENERATED: ' . $csharp
+);
+
+        return $this->response
+            ->setStatusCode(200)
+            ->setJSON([
+                'success' => true,
+                'csharpContent' => $csharp,
+                'filename' => 'Data.cs',
+                'errors' => []
+            ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'JsonToCSharp ERROR: ' .
+            $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'csharpContent' => '',
+                'filename' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
+    }
+}
+
+public function cSharpToJson()
+{
+    try {
+
+        $content =
+            (string) ($this->request->getPost('content') ?? '');
+
+        $file = $this->request->getFile('file');
+
+        if (
+            $file &&
+            $file->isValid() &&
+            !$file->hasMoved()
+        ) {
+            $content =
+                file_get_contents(
+                    $file->getTempName()
+                );
+        }
+
+        $request =
+            new CSharpToJsonRequest($content);
+
+        $json =
+            $this->cSharpToJsonService->convert(
+                $request
+            );
+
+        return $this->response
+            ->setStatusCode(200)
+            ->setJSON([
+                'success' => true,
+                'jsonContent' => $json,
+                'filename' => 'output.json',
+                'errors' => []
+            ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'CSharpToJson ERROR: ' .
+            $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'jsonContent' => '',
                 'filename' => '',
                 'errors' => [
                     $e->getMessage()

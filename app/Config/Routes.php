@@ -602,6 +602,60 @@ $routes->post(
     'json/json-to-bson',
     'Api\Text\JsonController::jsonToBson'
 );
+$routes->options(
+    'json/json-to-python',
+    static fn()=>service("response")
+
+);
+$routes->post(
+    'json/json-to-python',
+    'Api\Text\JsonController::jsonToPython'
+);
+
+$routes->options(
+   'json/python-to-json',
+    static fn()=>service("response")
+
+);
+$routes->post(
+    'json/python-to-json',
+    'Api\Text\JsonController::pythonToJson'
+);
+
+$routes->options(
+     'json/javascript-to-json',
+    static fn()=>service("response")
+
+);
+$routes->post(
+    'json/javascript-to-json',
+    'Api\Text\JsonController::jsToJson'
+);
+
+$routes->post(
+    'json/json-to-javascript',
+    'Api\Text\JsonController::jsonToJavaScript'
+);
+
+$routes->post(
+    'json/json-to-typescript',
+    'Api\Text\JsonController::jsonToTypeScript'
+);
+
+$routes->post(
+    'json/typescript-to-json',
+    'Api\Text\JsonController::typeScriptToJson'
+);
+
+$routes->post(
+    'json/json-to-csharp',
+    'Api\Text\JsonController::jsonToCSharp'
+);
+
+$routes->post(
+    'json/csharp-to-json',
+    'Api\Text\JsonController::cSharpToJson'
+);
 });
 
 });
