@@ -17,7 +17,9 @@ class CPlusPlusToJsonHelper
         $result = [];
 
         /*
-         * string
+         * ==========================================
+         * std::string / string
+         * ==========================================
          *
          * std::string name = "Alex";
          */
@@ -33,10 +35,11 @@ class CPlusPlusToJsonHelper
         }
 
         /*
+         * ==========================================
          * double / float
+         * ==========================================
          *
-         * IMPORTANT:
-         * Float MUST be checked before integer.
+         * double salary = 55000.50;
          */
         preg_match_all(
             '/(?:double|float)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(-?\d+(?:\.\d+)?)\s*;/',
@@ -50,7 +53,11 @@ class CPlusPlusToJsonHelper
         }
 
         /*
-         * integer
+         * ==========================================
+         * int / long / short
+         * ==========================================
+         *
+         * int age = 25;
          */
         preg_match_all(
             '/(?:int|long|short)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(-?\d+)\s*;/',
@@ -64,7 +71,11 @@ class CPlusPlusToJsonHelper
         }
 
         /*
-         * boolean
+         * ==========================================
+         * bool
+         * ==========================================
+         *
+         * bool active = true;
          */
         preg_match_all(
             '/bool\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(true|false)\s*;/i',
@@ -79,7 +90,9 @@ class CPlusPlusToJsonHelper
         }
 
         /*
+         * ==========================================
          * vector<string>
+         * ==========================================
          *
          * std::vector<std::string> roles = {
          *     "Admin",

@@ -19,19 +19,11 @@ class CPlusPlusToJsonOperation
         CPlusPlusToJsonRequest $request
     ): CPlusPlusToJsonResult {
 
-        $content = $request->getContent();
+        $this->validator->validate($request->content);
 
-        $errors = $this->validator->validate($content);
-
-        if (!empty($errors)) {
-            return new CPlusPlusToJsonResult(
-                success: false,
-                jsonContent: '',
-                errors: $errors
-            );
-        }
-
-        $json = $this->helper->convert($content);
+        $json = $this->helper->convert(
+            $request->content
+        );
 
         return new CPlusPlusToJsonResult(
             success: true,
