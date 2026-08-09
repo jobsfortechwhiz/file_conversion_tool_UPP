@@ -656,6 +656,87 @@ $routes->post(
     'json/csharp-to-json',
     'Api\Text\JsonController::cSharpToJson'
 );
+
+$routes->post(
+    'json/json-to-php',
+    'Api\Text\JsonController::jsonToPhp'
+);
+
+$routes->post(
+    'json/php-to-json',
+    'Api\Text\JsonController::phpToJson'
+);
+
+$routes->post(
+    'json/json-to-cplusplus',
+    'Api\Text\JsonController::jsonToCPlusPlus'
+);
+
+$routes->post(
+    'json/cplusplus-to-json',
+    'Api\Text\JsonController::cPlusPlusToJson'
+);
+
+$routes->post(
+    'json/json-to-go',
+    'Api\Text\JsonController::jsonToGo'
+);
+
+$routes->post(
+    'json/go-to-json',
+    'Api\Text\JsonController::goToJson'
+);
+
+$routes->post(
+    'json/json-to-kotlin',
+    'Api\Text\JsonController::jsonToKotlin'
+);
+
+$routes->post(
+    'json/kotlin-to-json',
+    'Api\Text\JsonController::kotlinToJson'
+);
+$routes->options(
+      'json/json-to-php',
+    static fn()=>service("response")
+
+);
+$routes->options(
+    'json/php-to-json',
+    static fn()=>service("response")
+
+);
+$routes->options(
+     'json/json-to-cplusplus',
+    static fn()=>service("response")
+
+);
+$routes->options(
+      'json/cplusplus-to-json',
+    static fn()=>service("response")
+
+);
+$routes->options(
+     'json/json-to-go',
+    static fn()=>service("response")
+
+);
+$routes->options(
+      'json/go-to-json',
+    static fn()=>service("response")
+
+);
+$routes->options(
+     'json/json-to-kotlin',
+    static fn()=>service("response")
+
+);
+$routes->options(
+     'json/kotlin-to-json',
+    static fn()=>service("response")
+
+);
+$routes->options('api/v1/text/json/(:any)', 'Api\Text\JsonController::options');
 });
 
 });

@@ -52,8 +52,15 @@ use App\Modules\Text\Json\Operations\JsonToYaml\JsonToYamlOperation;
 use App\Modules\Text\Json\Operations\YamlToJson\DTO\YamlToJsonRequest;
 use App\Modules\Text\Json\Operations\YamlToJson\YamlToJsonOperation;
 
+use App\Modules\Text\Json\Helpers\JsonToJavaClassHelper;
+
 use App\Modules\Text\Json\Operations\JsonToJavaClass\DTO\JsonToJavaClassRequest;
+
 use App\Modules\Text\Json\Operations\JsonToJavaClass\JsonToJavaClassOperation;
+
+use App\Modules\Text\Json\Operations\JsonToJavaClass\Services\JsonToJavaClassService;
+
+use App\Modules\Text\Json\Operations\JsonToJavaClass\Validators\JsonToJavaClassValidator;
 
 use App\Modules\Text\Json\Operations\JavaClassToJson\DTO\JavaClassToJsonRequest;
 use App\Modules\Text\Json\Operations\JavaClassToJson\JavaClassToJsonOperation;
@@ -195,6 +202,66 @@ use App\Modules\Text\Json\Operations\TypeScriptToJson\Services\TypeScriptToJsonS
 use App\Modules\Text\Json\Operations\JsonToCSharp\Services\JsonToCSharpService;
 use App\Modules\Text\Json\Operations\CSharpToJson\Services\CSharpToJsonService;
 
+use App\Modules\Text\Json\Helpers\JsonToPhpHelper;
+use App\Modules\Text\Json\Helpers\PhpToJsonHelper;
+
+use App\Modules\Text\Json\Helpers\JsonToCPlusPlusHelper;
+use App\Modules\Text\Json\Helpers\CPlusPlusToJsonHelper;
+
+use App\Modules\Text\Json\Helpers\JsonToGoHelper;
+use App\Modules\Text\Json\Helpers\GoToJsonHelper;
+
+use App\Modules\Text\Json\Operations\JsonToPhp\JsonToPhpOperation;
+use App\Modules\Text\Json\Operations\PhpToJson\PhpToJsonOperation;
+
+use App\Modules\Text\Json\Operations\JsonToCPlusPlus\JsonToCPlusPlusOperation;
+use App\Modules\Text\Json\Operations\CPlusPlusToJson\CPlusPlusToJsonOperation;
+
+use App\Modules\Text\Json\Operations\JsonToGo\JsonToGoOperation;
+use App\Modules\Text\Json\Operations\GoToJson\GoToJsonOperation;
+
+use App\Modules\Text\Json\Helpers\KotlinToJsonHelper;
+use App\Modules\Text\Json\Helpers\JsonToKotlinHelper;
+
+use App\Modules\Text\Json\Operations\KotlinToJson\DTO\KotlinToJsonRequest;
+use App\Modules\Text\Json\Operations\KotlinToJson\KotlinToJsonOperation;
+use App\Modules\Text\Json\Operations\KotlinToJson\Services\KotlinToJsonService;
+use App\Modules\Text\Json\Operations\KotlinToJson\Validators\KotlinToJsonValidator;
+
+
+use App\Modules\Text\Json\Operations\JsonToKotlin\DTO\JsonToKotlinRequest;
+use App\Modules\Text\Json\Operations\JsonToKotlin\JsonToKotlinOperation;
+use App\Modules\Text\Json\Operations\JsonToKotlin\Services\JsonToKotlinService;
+use App\Modules\Text\Json\Operations\JsonToKotlin\Validators\JsonToKotlinValidator;
+
+use App\Modules\Text\Json\Operations\JsonToPhp\Validators\JsonToPhpValidator;
+use App\Modules\Text\Json\Operations\JsonToPhp\Services\JsonToPhpService;
+
+use App\Modules\Text\Json\Operations\PhpToJson\Validators\PhpToJsonValidator;
+use App\Modules\Text\Json\Operations\PhpToJson\Services\PhpToJsonService;
+
+use App\Modules\Text\Json\Operations\CPlusPlusToJson\Validators\CPlusPlusToJsonValidator;
+use App\Modules\Text\Json\Operations\CPlusPlusToJson\Services\CPlusPlusToJsonService;
+
+
+use App\Modules\Text\Json\Operations\JsonToCPlusPlus\Validators\JsonToCPlusPlusValidator;
+use App\Modules\Text\Json\Operations\JsonToCPlusPlus\Services\JsonToCPlusPlusService;
+
+
+use App\Modules\Text\Json\Operations\JsonToGo\Validators\JsonToGoValidator;
+use App\Modules\Text\Json\Operations\JsonToGo\Services\JsonToGoService;
+
+
+use App\Modules\Text\Json\Operations\GoToJson\Services\GoToJsonService;
+
+use App\Modules\Text\Json\Operations\GoToJson\Validators\GoToJsonValidator;
+
+use App\Modules\Text\Json\Operations\JsonToGo\DTO\JsonToGoRequest;
+use App\Modules\Text\Json\Operations\JsonToCPlusPlus\DTO\JsonToCPlusPlusRequest;
+use App\Modules\Text\Json\Operations\JsonToPhp\DTO\JsonToPhpRequest;
+use App\Modules\Text\Json\Operations\PhpToJson\DTO\PhpToJsonRequest;
+use App\Modules\Text\Json\Operations\CPlusPlusToJson\DTO\CPlusPlusToJsonRequest;
+use App\Modules\Text\Json\Operations\GoToJson\DTO\GoToJsonRequest;
 
 class JsonController extends BaseApiController
 {
@@ -214,7 +281,29 @@ private JsonToCSharpService $jsonToCSharpService;
 
 private CSharpToJsonService $cSharpToJsonService;
 
+private KotlinToJsonService $kotlinToJsonService;
+private JsonToKotlinService $jsonToKotlinService;
 
+private JsonToPhpService $jsonToPhpService;
+private PhpToJsonService $phpToJsonService;
+
+private JsonToCPlusPlusService $jsonToCPlusPlusService;
+private CPlusPlusToJsonService $cPlusPlusToJsonService;
+
+private JsonToGoService $jsonToGoService;
+private GoToJsonService $goToJsonService;
+
+public function options()
+{
+    return $this->response
+        ->setStatusCode(204)
+        ->setHeader('Access-Control-Allow-Origin', 'http://127.0.0.1:8081')
+        ->setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
+        ->setHeader(
+            'Access-Control-Allow-Headers',
+            'Origin, Content-Type, Accept, Authorization, X-Requested-With'
+        );
+}
 public function __construct()
 {
     $validator = new JsonToBsonValidator();
@@ -405,6 +494,118 @@ $this->cSharpToJsonService =
     new CSharpToJsonService(
         $cSharpToJsonOperation
     );
+
+    $kotlinToJsonValidator = new KotlinToJsonValidator();
+
+$kotlinToJsonHelper = new KotlinToJsonHelper();
+
+$kotlinToJsonOperation = new KotlinToJsonOperation(
+    $kotlinToJsonValidator,
+    $kotlinToJsonHelper
+);
+
+$this->kotlinToJsonService = new KotlinToJsonService(
+    $kotlinToJsonOperation
+);
+
+$jsonToKotlinValidator = new JsonToKotlinValidator();
+
+$jsonToKotlinHelper = new JsonToKotlinHelper();
+
+$jsonToKotlinOperation = new JsonToKotlinOperation(
+    $jsonToKotlinValidator,
+    $jsonToKotlinHelper
+);
+
+$this->jsonToKotlinService = new JsonToKotlinService(
+    $jsonToKotlinOperation
+);
+
+$jsonToPhpValidator = new JsonToPhpValidator();
+
+$jsonToPhpHelper = new JsonToPhpHelper();
+
+$jsonToPhpOperation = new JsonToPhpOperation(
+    $jsonToPhpValidator,
+    $jsonToPhpHelper
+);
+
+$this->jsonToPhpService = new JsonToPhpService(
+    $jsonToPhpOperation
+);
+
+$phpToJsonValidator = new PhpToJsonValidator();
+
+$phpToJsonHelper = new PhpToJsonHelper();
+
+$phpToJsonOperation = new PhpToJsonOperation(
+    $phpToJsonValidator,
+    $phpToJsonHelper
+);
+
+$this->phpToJsonService = new PhpToJsonService(
+    $phpToJsonOperation
+);
+
+$cPlusPlusToJsonValidator =
+    new CPlusPlusToJsonValidator();
+
+$cPlusPlusToJsonHelper =
+    new CPlusPlusToJsonHelper();
+
+$cPlusPlusToJsonOperation =
+    new CPlusPlusToJsonOperation(
+        $cPlusPlusToJsonValidator,
+        $cPlusPlusToJsonHelper
+    );
+
+$this->cPlusPlusToJsonService =
+    new CPlusPlusToJsonService(
+        $cPlusPlusToJsonOperation
+    );
+/*--------- json to cpp ------------------ */
+$jsonToCppValidator =
+    new JsonToCPlusPlusValidator();
+
+$jsonToCppHelper =
+    new JsonToCPlusPlusHelper();
+
+$jsonToCppOperation =
+    new JsonToCPlusPlusOperation(
+        $jsonToCppValidator,
+        $jsonToCppHelper
+    );
+
+$this->jsonToCPlusPlusService =
+    new JsonToCPlusPlusService(
+        $jsonToCppOperation
+    );
+
+$jsonToGoValidator = new JsonToGoValidator();
+
+$jsonToGoHelper = new JsonToGoHelper();
+
+$jsonToGoOperation = new JsonToGoOperation(
+    $jsonToGoValidator,
+    $jsonToGoHelper
+);
+
+$this->jsonToGoService = new JsonToGoService(
+    $jsonToGoOperation
+);
+
+$goToJsonValidator = new GoToJsonValidator();
+
+$goToJsonHelper = new GoToJsonHelper();
+
+$goToJsonOperation = new GoToJsonOperation(
+    $goToJsonValidator,
+    $goToJsonHelper
+);
+
+$this->goToJsonService = new GoToJsonService(
+    $goToJsonOperation
+);
 }
     public function index()
     {
@@ -1455,43 +1656,128 @@ $result = $operation->execute($requestDto);
 
 public function jsonToJavaClass()
 {
-    $payload = $this->request->getJSON(true);
+    try {
 
-    if (!is_array($payload)) {
+        $content = '';
 
-        return $this->error(
-            'Request body must be valid JSON.',
-            [],
-            ResponseInterface::HTTP_BAD_REQUEST
+        /*
+         * Read JSON request body
+         */
+        $rawBody = $this->request->getBody();
+
+        if (!empty($rawBody)) {
+
+            $payload = json_decode(
+                $rawBody,
+                true
+            );
+
+            if (
+                is_array($payload) &&
+                isset($payload['content'])
+            ) {
+                $content = (string) $payload['content'];
+            }
+        }
+
+        /*
+         * Fallback for normal POST
+         */
+        if ($content === '') {
+
+            $content = (string)
+                $this->request->getPost('content');
+        }
+
+        /*
+         * File input fallback
+         */
+        $file = $this->request->getFile('file');
+
+        if (
+            $file &&
+            $file->isValid() &&
+            !$file->hasMoved()
+        ) {
+            $content = file_get_contents(
+                $file->getTempName()
+            );
+        }
+
+        $content = trim($content);
+
+        log_message(
+            'error',
+            'JsonToJavaClass CONTENT RECEIVED: ' .
+            $content
         );
 
-    }
+        if ($content === '') {
 
-    $requestDto = new jsonToJavaClassRequest(
-        content: (string)($payload['content'] ?? '')
-    );
+            throw new \InvalidArgumentException(
+                'JSON content cannot be empty.'
+            );
+        }
 
-   $operation = new jsonToJavaClassOperation();
+        /*
+         * Build dependencies
+         */
+        $validator =
+            new JsonToJavaClassValidator();
 
-$result = $operation->execute($requestDto);
+        $helper =
+            new JsonToJavaClassHelper();
 
+        $operation =
+            new JsonToJavaClassOperation(
+                $validator,
+                $helper
+            );
 
-    if (!$result->success) {
+        $service =
+            new JsonToJavaClassService(
+                $operation
+            );
 
-        return $this->error(
-            'XML conversion failed.',
-            $result->errors,
-            ResponseInterface::HTTP_BAD_REQUEST
+        $request =
+            new JsonToJavaClassRequest(
+                $content
+            );
+
+       $java = $service->convert($request);
+       json_encode(
+    $java,
+    JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
+);
+
+return $this->response
+    ->setStatusCode(200)
+    ->setJSON([
+        'success' => true,
+        'javaContent' => $java,
+        'filename' => 'Root.java',
+        'errors' => []
+    ]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'JsonToJavaClass ERROR: ' .
+            $e->getMessage()
         );
 
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'javaContent' => '',
+                'filename' => '',
+                'errors' => [
+                    $e->getMessage()
+                ]
+            ]);
     }
-
-    return $this->success(
-        [
-            "javaCode"=>$result->javaCode
-        ],
-        'converted to java successfully.'
-    );
 }
 
 public function javaClassToJson()
@@ -1615,7 +1901,7 @@ $result = $operation->execute($requestDto);
     if (!$result->success) {
 
         return $this->error(
-            'XML conversion failed.',
+            'Avro conversion failed.',
             $result->errors,
             ResponseInterface::HTTP_BAD_REQUEST
         );
@@ -1656,7 +1942,7 @@ $result = $operation->execute($requestDto);
     if (!$result->success) {
 
         return $this->error(
-            'XML conversion failed.',
+            ' conversion failed.',
             $result->errors,
             ResponseInterface::HTTP_BAD_REQUEST
         );
@@ -3205,6 +3491,432 @@ public function cSharpToJson()
                     $e->getMessage()
                 ]
             ]);
+    }
+}
+
+public function kotlinToJson()
+{
+    try {
+
+        $payload = $this->request->getJSON(true);
+
+        if (!is_array($payload)) {
+            return $this->error(
+                'Request body must be valid JSON.',
+                [],
+                ResponseInterface::HTTP_BAD_REQUEST
+            );
+        }
+
+        $content = (string)($payload['content'] ?? '');
+
+        log_message(
+            'error',
+            'KotlinToJson CONTENT RECEIVED: ' . $content
+        );
+
+        $request = new KotlinToJsonRequest(
+            $content
+        );
+
+        $result = $this->kotlinToJsonService->convert($request);
+
+return $this->response->setStatusCode(
+    $result->success ? 200 : 400
+)->setJSON([
+    'success' => $result->success,
+    'message' => $result->success
+        ? 'Kotlin converted to JSON successfully.'
+        : 'Kotlin conversion failed.',
+    'data' => [
+        'jsonContent' => $result->jsonContent,
+    ],
+    'errors' => $result->errors,
+    'meta' => [],
+]);
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'KotlinToJson ERROR: ' . $e->getMessage()
+        );
+
+        return $this->error(
+            $e->getMessage(),
+            [$e->getMessage()],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+}
+
+public function jsonToKotlin()
+{
+    try {
+
+        $payload = $this->request->getJSON(true);
+
+        if (!is_array($payload)) {
+            return $this->error(
+                'Request body must be valid JSON.',
+                [],
+                ResponseInterface::HTTP_BAD_REQUEST
+            );
+        }
+
+        $content = (string)($payload['content'] ?? '');
+
+        log_message(
+            'error',
+            'JsonToKotlin CONTENT RECEIVED: ' . $content
+        );
+
+        $request = new JsonToKotlinRequest(
+            $content
+        );
+
+       $result = $this->jsonToKotlinService->convert($request);
+
+return $this->response->setJSON([
+    'success' => $result->success,
+    'message' => $result->success
+        ? 'JSON converted to Kotlin successfully.'
+        : 'JSON to Kotlin conversion failed.',
+    'data' => [
+        'kotlinContent' => $result->kotlinContent
+    ],
+    'errors' => $result->errors,
+    'meta' => []
+]);
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'JsonToKotlin ERROR: ' . $e->getMessage()
+        );
+
+        return $this->error(
+            $e->getMessage(),
+            [$e->getMessage()],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+}
+
+public function jsonToPhp()
+{
+    try {
+
+        $payload = $this->request->getJSON(true);
+
+        if (!is_array($payload)) {
+            return $this->error(
+                'Request body must be valid JSON.',
+                [],
+                ResponseInterface::HTTP_BAD_REQUEST
+            );
+        }
+
+        $content = (string)($payload['content'] ?? '');
+
+        log_message(
+            'error',
+            'JsonToPhp CONTENT RECEIVED: ' . $content
+        );
+
+        $request = new JsonToPhpRequest($content);
+
+       $result = $this->jsonToPhpService->convert($request);
+
+return $this->response->setJSON([
+    'success' => $result->success,
+    'message' => $result->success
+        ? 'JSON converted to PHP successfully.'
+        : 'JSON to PHP conversion failed.',
+    'data' => [
+        'phpContent' => $result->phpContent
+    ],
+    'errors' => $result->errors,
+    'meta' => []
+]);
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'JsonToPhp ERROR: ' . $e->getMessage()
+        );
+
+        return $this->error(
+            $e->getMessage(),
+            [$e->getMessage()],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+}
+
+public function phpToJson()
+{
+    try {
+
+        $payload = $this->request->getJSON(true);
+
+        if (!is_array($payload)) {
+            return $this->error(
+                'Request body must be valid JSON.',
+                [],
+                ResponseInterface::HTTP_BAD_REQUEST
+            );
+        }
+
+        $content = (string)($payload['content'] ?? '');
+
+        log_message(
+            'error',
+            'PhpToJson CONTENT RECEIVED: ' . $content
+        );
+
+        $request = new PhpToJsonRequest($content);
+
+        $result = $this->phpToJsonService->convert($request);
+
+return $this->response->setStatusCode(
+    $result->success ? 200 : 400
+)->setJSON([
+    'success' => $result->success,
+    'message' => $result->success
+        ? 'PHP converted to JSON successfully.'
+        : 'PHP conversion failed.',
+    'data' => [
+        'jsonContent' => $result->jsonContent,
+    ],
+    'errors' => $result->errors,
+    'meta' => [],
+]);
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'PhpToJson ERROR: ' . $e->getMessage()
+        );
+
+        return $this->error(
+            $e->getMessage(),
+            [$e->getMessage()],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+}
+
+public function cPlusPlusToJson()
+{
+    try {
+
+        $payload = $this->request->getJSON(true);
+
+        if (!is_array($payload)) {
+            return $this->error(
+                'Request body must be valid JSON.',
+                [],
+                ResponseInterface::HTTP_BAD_REQUEST
+            );
+        }
+
+        $content = (string)($payload['content'] ?? '');
+
+        log_message(
+            'error',
+            'CPlusPlusToJson CONTENT RECEIVED: ' . $content
+        );
+
+        $request = new CPlusPlusToJsonRequest($content);
+
+       $result = $this->cPlusPlusToJsonService->convert($request);
+
+return $this->response->setStatusCode(
+    $result->success ? 200 : 400
+)->setJSON([
+    'success' => $result->success,
+    'message' => $result->success
+        ? 'C++ converted to JSON successfully.'
+        : 'C++ conversion failed.',
+    'data' => [
+        'jsonContent' => $result->jsonContent,
+    ],
+    'errors' => $result->errors,
+    'meta' => [],
+]);
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'CPlusPlusToJson ERROR: ' . $e->getMessage()
+        );
+
+        return $this->error(
+            $e->getMessage(),
+            [$e->getMessage()],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+}
+
+public function jsonToCPlusPlus()
+{
+    try {
+        $body = $this->request->getJSON(true);
+
+        $content = $body['content'] ?? '';
+
+        log_message(
+            'error',
+            'JsonToCPlusPlus CONTENT RECEIVED: ' . $content
+        );
+
+        $request = new JsonToCPlusPlusRequest($content);
+
+        $result =
+            $this->jsonToCPlusPlusService->convert($request);
+
+        return $this->response->setJSON([
+            'success' => $result->success,
+            'message' => $result->success
+                ? 'JSON converted to C++ successfully.'
+                : 'JSON to C++ conversion failed.',
+            'data' => [
+                'cppContent' => $result->cppContent
+            ],
+            'errors' => $result->errors,
+            'meta' => []
+        ]);
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'JsonToCPlusPlus ERROR: ' . $e->getMessage()
+        );
+
+        return $this->response
+            ->setStatusCode(400)
+            ->setJSON([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'data' => null,
+                'errors' => [$e->getMessage()],
+                'meta' => []
+            ]);
+    }
+}
+
+public function goToJson()
+{
+    try {
+
+        $payload = $this->request->getJSON(true);
+
+        if (!is_array($payload)) {
+            return $this->error(
+                'Request body must be valid JSON.',
+                [],
+                ResponseInterface::HTTP_BAD_REQUEST
+            );
+        }
+
+        $content = (string)($payload['content'] ?? '');
+
+        log_message(
+            'error',
+            'GoToJson CONTENT RECEIVED: ' . $content
+        );
+
+        $request = new GoToJsonRequest($content);
+
+        $result = $this->goToJsonService->convert($request);
+
+return $this->response->setStatusCode(
+    $result->success ? 200 : 400
+)->setJSON([
+    'success' => $result->success,
+    'message' => $result->success
+        ? 'Go converted to JSON successfully.'
+        : 'Go conversion failed.',
+    'data' => [
+        'jsonContent' => $result->jsonContent,
+    ],
+    'errors' => $result->errors,
+    'meta' => [],
+]);
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'GoToJson ERROR: ' . $e->getMessage()
+        );
+
+        return $this->error(
+            $e->getMessage(),
+            [$e->getMessage()],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+}
+
+public function jsonToGo()
+{
+    $payload = $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+
+    $content = trim((string)($payload['content'] ?? ''));
+
+    if ($content === '') {
+        return $this->error(
+            'JSON content cannot be empty.',
+            ['JSON content cannot be empty.'],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+
+    try {
+        $requestDto = new JsonToGoRequest(
+            content: $content
+        );
+
+        $result = $this->jsonToGoService->convert($requestDto);
+
+        if (!$result->success) {
+            return $this->error(
+                'JSON to Go conversion failed.',
+                $result->errors,
+                ResponseInterface::HTTP_BAD_REQUEST
+            );
+        }
+
+        return $this->success(
+            [
+                'goContent' => $result->goContent,
+                'filename' => $result->filename ?? 'Data.go'
+            ],
+            'JSON converted to Go successfully.'
+        );
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'critical',
+            'JsonToGo ERROR: ' . $e->getMessage()
+        );
+
+        return $this->error(
+            $e->getMessage(),
+            [$e->getMessage()],
+            ResponseInterface::HTTP_INTERNAL_SERVER_ERROR
+        );
     }
 }
 }

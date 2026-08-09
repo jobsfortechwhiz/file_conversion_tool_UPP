@@ -4,123 +4,130 @@ namespace App\Modules\Text\Json\Helpers;
 
 class JavaClassToJsonHelper
 {
-    public function convert(string $java): array
+    public function convert(string $content): string
     {
-        return $this->parseClass("Root", $java);
-    }
+        $content = trim($content);
 
-    private function parseClass(
-        string $className,
-        string $java
-    ): array {
+        if ($content === '') {
+            throw new \InvalidArgumentException(
+                'Java content cannot be empty.'
+            );
+        }
 
         $result = [];
 
-        preg_match(
-            '/class\s+' . preg_quote($className,'/') . '\s*\{(.*?)\}/s',
-            $java,
-            $body
-        );
-
-        if(empty($body[1])){
-
-            return [];
-
+        /*
+         * String properties
+         *
+         * this.name = "Alex";
+         */
+        if (preg_match_all(
+            '/this->([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"([^"]*)"\s*;/',
+            $content,
+            $matches,
+            PREG_SET_ORDER
+        )) {
+            foreach ($matches as $match) {
+                $result[$match[1]] = $match[2];
+            }
         }
 
-        preg_match_all(
-
-            '/(?:public|private|protected)\s+([A-Za-z0-9_<>,]+)\s+([A-Za-z0-9_]+)\s*;/',
-
-            $body[1],
-
+        /*
+         * String properties with Java syntax:
+         *
+         * this.name = "Alex";
+         *
+         * Java uses "." rather than "->".
+         */
+        if (preg_match_all(
+            '/this\.([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"([^"]*)"\s*;/',
+            $content,
             $matches,
-
             PREG_SET_ORDER
-
-        );
-
-        foreach($matches as $match){
-
-            $type = trim($match[1]);
-
-            $name = trim($match[2]);
-
-            /*
-            List
-            */
-
-            if(str_starts_with($type,"List<")){
-
-                $result[$name] = [];
-
-                continue;
-
+        )) {
+            foreach ($matches as $match) {
+                $result[$match[1]] = $match[2];
             }
+        }
 
-            /*
-            Primitive
-            */
+        /*
+         * List:
+         *
+         * this.roles =
+         * new ArrayList<>(Arrays.asList(
+         *     "Admin",
+         *     "Developer"
+         * ));
+         */
+        if (preg_match_all(
+            '/this\.([A-Za-z_][A-Za-z0-9_]*)\s*=\s*new\s+ArrayList<[^>]*>\s*\(\s*Arrays\.asList\s*\((.*?)\)\s*\)\s*;/s',
+            $content,
+            $matches,
+            PREG_SET_ORDER
+        )) {
+            foreach ($matches as $match) {
 
-            if(in_array(
-                strtolower($type),
-                [
-                    "string",
-                    "integer",
-                    "int",
-                    "double",
-                    "float",
-                    "boolean",
-                    "long",
-                    "short"
-                ]
-            )){
+                $items = [];
 
-                $result[$name] =
-
-                    $this->defaultValue($type);
-
-                continue;
-
-            }
-
-            /*
-            Nested Object
-            */
-
-            $result[$name] =
-
-                $this->parseClass(
-                    $type,
-                    $java
+                preg_match_all(
+                    '/"((?:\\\\.|[^"])*)"/',
+                    $match[2],
+                    $itemMatches
                 );
 
+                foreach ($itemMatches[1] as $item) {
+                    $items[] = stripcslashes($item);
+                }
+
+                $result[$match[1]] = $items;
+            }
         }
 
-        return $result;
-    }
+        /*
+         * Boolean
+         */
+        if (preg_match_all(
+            '/this\.([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(true|false)\s*;/i',
+            $content,
+            $matches,
+            PREG_SET_ORDER
+        )) {
+            foreach ($matches as $match) {
+                $result[$match[1]] =
+                    strtolower($match[2]) === 'true';
+            }
+        }
 
-    private function defaultValue(
-        string $type
-    ): mixed {
+        /*
+         * Integer / decimal
+         */
+        if (preg_match_all(
+            '/this\.([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(-?\d+(?:\.\d+)?)\s*;/',
+            $content,
+            $matches,
+            PREG_SET_ORDER
+        )) {
+            foreach ($matches as $match) {
 
-        return match(strtolower($type)){
+                $value = $match[2];
 
-            "string" => "",
+                $result[$match[1]] =
+                    str_contains($value, '.')
+                        ? (float) $value
+                        : (int) $value;
+            }
+        }
 
-            "integer",
-            "int",
-            "long",
-            "short" => 0,
+        if ($result === []) {
+            throw new \InvalidArgumentException(
+                'No Java property assignments found.'
+            );
+        }
 
-            "double",
-            "float" => 0.0,
-
-            "boolean" => false,
-
-            default => null
-
-        };
-
+        return json_encode(
+            $result,
+            JSON_PRETTY_PRINT |
+            JSON_UNESCAPED_SLASHES
+        );
     }
 }
