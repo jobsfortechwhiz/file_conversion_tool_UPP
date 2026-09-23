@@ -263,6 +263,19 @@ use App\Modules\Text\Json\Operations\PhpToJson\DTO\PhpToJsonRequest;
 use App\Modules\Text\Json\Operations\CPlusPlusToJson\DTO\CPlusPlusToJsonRequest;
 use App\Modules\Text\Json\Operations\GoToJson\DTO\GoToJsonRequest;
 
+ use App\Modules\Text\Json\Operations\CsvToSql\CsvToSqlOperation;
+  use App\Modules\Text\Json\Operations\CsvToSql\DTO\CsvToSqlRequest; 
+
+use App\Modules\Text\Json\Operations\SqlToCsv\SqlToCsvOperation;
+ use App\Modules\Text\Json\Operations\SqlToCsv\DTO\SqlToCsvRequest;
+
+use App\Modules\Text\Json\Helpers\CsvToSqlHelper;
+use App\Modules\Text\Json\Helpers\SqlToCsvHelper;
+ 
+use App\Modules\Text\Json\Operations\CsvToSql\Services\CsvToSqlService;
+
+use App\Modules\Text\Json\Operations\SqlToCsv\Services\SqlToCsvService;
+
 class JsonController extends BaseApiController
 {
   private JsonToBsonService $jsonToBsonService;
@@ -4068,4 +4081,91 @@ public function jsonToGo()
         );
     }
 }
+
+public function csvToSql(): ResponseInterface
+{
+    $payload =
+        $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+
+    $request =
+        new \App\Modules\Text\Json\Operations\CsvToSql\DTO\CsvToSqlRequest(
+            (string) ($payload['content'] ?? '')
+        );
+
+    $service =
+        new \App\Modules\Text\Json\Operations\CsvToSql\Services\CsvToSqlService();
+
+    $result =
+        $service->convert($request);
+
+    if (!$result->success) {
+
+        return $this->error(
+            'CSV to SQL conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+
+    return $this->success(
+        [
+            'sqlContent' =>
+                $result->sqlContent
+        ],
+        'SQL generated successfully.'
+    );
+}
+
+public function sqlToCsv(): ResponseInterface
+{
+    $payload =
+        $this->request->getJSON(true);
+
+    if (!is_array($payload)) {
+
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+
+    $request =
+        new \App\Modules\Text\Json\Operations\SqlToCsv\DTO\SqlToCsvRequest(
+            (string) ($payload['content'] ?? '')
+        );
+
+    $service =
+        new \App\Modules\Text\Json\Operations\SqlToCsv\Services\SqlToCsvService();
+
+    $result =
+        $service->convert($request);
+
+    if (!$result->success) {
+
+        return $this->error(
+            'SQL to CSV conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+
+    return $this->success(
+        [
+            'csvContent' =>
+                $result->csvContent
+        ],
+        'CSV generated successfully.'
+    );
+}
+
 }

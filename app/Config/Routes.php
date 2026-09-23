@@ -516,6 +516,7 @@ $routes->options(
 
 );
 
+
 $routes->post(
 
     "json/json-to-html",
@@ -735,6 +736,28 @@ $routes->options(
      'json/kotlin-to-json',
     static fn()=>service("response")
 
+);
+
+$routes->post(
+    'json/csv-to-sql',
+    'Api\Text\JsonController::csvToSql',
+    ['filter' => 'cors']
+);
+
+$routes->options(
+    'json/csv-to-sql',
+    static fn() => service('response')
+);
+
+$routes->post(
+    'json/sql-to-csv',
+    'Api\Text\JsonController::sqlToCsv',
+    ['filter' => 'cors']
+);
+
+$routes->options(
+    'json/sql-to-csv',
+    static fn() => service('response')
 );
 $routes->options('api/v1/text/json/(:any)', 'Api\Text\JsonController::options');
 });
