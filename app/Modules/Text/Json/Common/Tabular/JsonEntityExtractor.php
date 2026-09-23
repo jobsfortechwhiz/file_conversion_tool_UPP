@@ -4,202 +4,343 @@ namespace App\Modules\Text\Json\Common\Tabular;
 
 class JsonEntityExtractor
 {
-
-    /**
-     * [
-     *   "Company"=>[],
-     *   "Departments"=>[],
-     *   ...
-     * ]
-     */
     private array $entities = [];
 
-    public function extract(
-
-        array $json
-
-    ): array {
-
+    /**
+     * Convert JSON into readable entities.
+     *
+     * Rules:
+     *
+     * Object:
+     *   one row
+     *
+     * Array of objects:
+     *   multiple rows of the same entity
+     *
+     * Array of scalar values:
+     *   remains inside the parent row
+     *
+     * Nested object:
+     *   becomes its own entity
+     */
+    public function extract(array $json): array
+    {
         $this->entities = [];
 
-        foreach (
+        foreach ($json as $key => $value) {
 
-            $json as $name=>$value
-
-        ) {
-
-            $this->visit(
-
-                ucfirst($name),
-
-                $value
-
+            $entityName = $this->entityName(
+                (string) $key
             );
 
+            /*
+             * Root array of objects
+             *
+             * organizations => Organizations
+             * employees     => Employees
+             */
+            if (
+                is_array($value) &&
+                $this->isList($value) &&
+                $this->isListOfObjects($value)
+            ) {
+
+                foreach ($value as $item) {
+
+                    $this->processObject(
+                        $entityName,
+                        $item
+                    );
+                }
+
+                continue;
+            }
+
+            /*
+             * Root object
+             *
+             * location  => Location
+             * projects  => Projects
+             * metadata  => Metadata
+             */
+            if (
+                is_array($value) &&
+                !$this->isList($value)
+            ) {
+
+                $this->processObject(
+                    $entityName,
+                    $value
+                );
+
+                continue;
+            }
+
+            /*
+             * Root scalar / scalar array
+             */
+            $this->addRow(
+                $entityName,
+                [
+                    "value" => $value
+                ]
+            );
         }
 
         return $this->entities;
-
     }
 
+
     /**
-     * Recursive traversal
+     * Process one object.
      */
-    private function visit(
-
+    private function processObject(
         string $entityName,
-
-        mixed $data
-
+        array $object
     ): void {
 
-        if (
+        $row = [];
 
-            !is_array($data)
+        foreach ($object as $key => $value) {
 
-        ) {
+            /*
+             * ------------------------------------
+             * Scalar
+             * ------------------------------------
+             */
 
-            return;
+            if (!is_array($value)) {
 
-        }
+                $row[$key] = $value;
 
-        /*
-        -------------------------
-        Object
-        -------------------------
-        */
+                continue;
+            }
 
-        if (
 
-            !$this->isList($data)
+            /*
+             * ------------------------------------
+             * Empty array
+             * ------------------------------------
+             */
 
-        ) {
+            if (empty($value)) {
 
-            $row = [];
+                $row[$key] = [];
 
-            foreach (
+                continue;
+            }
 
-                $data as $key=>$value
 
-            ) {
+            /*
+             * ------------------------------------
+             * List
+             * ------------------------------------
+             */
+
+            if ($this->isList($value)) {
+
+                /*
+                 * Array of objects
+                 *
+                 * Example:
+                 *
+                 * employees: [
+                 *   {...},
+                 *   {...}
+                 * ]
+                 *
+                 * This is a separate entity.
+                 */
 
                 if (
-
-                    is_array($value)
-
+                    $this->isListOfObjects($value)
                 ) {
 
                     /*
-                    nested arrays become
-                    new entities
-                    */
+                     * Finish current row first.
+                     */
+                    if (!empty($row)) {
 
-                    $this->visit(
+                        $this->addRow(
+                            $entityName,
+                            $row
+                        );
 
-                        ucfirst($key),
+                        $row = [];
+                    }
 
-                        $value
 
-                    );
+                    /*
+                     * Create one row for every object.
+                     */
 
+                    $childEntityName =
+                        $this->entityName(
+                            (string) $key
+                        );
+
+                    foreach ($value as $item) {
+
+                        $this->processObject(
+                            $childEntityName,
+                            $item
+                        );
+                    }
+
+                    continue;
                 }
 
-                else {
 
-                    $row[$key] =
+                /*
+                 * Array of scalar values.
+                 *
+                 * Example:
+                 *
+                 * departments:
+                 * [
+                 *   "Computer Science",
+                 *   "Mathematics"
+                 * ]
+                 *
+                 * Keep it in the current row.
+                 */
 
-                        $value;
+                $row[$key] = $value;
 
-                }
-
+                continue;
             }
 
-            if (
 
-                !empty($row)
+            /*
+             * ------------------------------------
+             * Nested object
+             * ------------------------------------
+             *
+             * Example:
+             *
+             * address: {
+             *   street: "...",
+             *   city: "...",
+             *   zip: "..."
+             * }
+             *
+             * Creates Address entity.
+             */
 
-            ) {
-
-                $this->entities[$entityName][] =
-
-                    $row;
-
-            }
-
-            return;
-
-        }
-
-        /*
-        -------------------------
-        Array
-        -------------------------
-        */
-
-        foreach (
-
-            $data as $item
-
-        ) {
-
-            if (
-
-                is_array($item)
-
-            ) {
-
-                $this->visit(
-
-                    $entityName,
-
-                    $item
-
+            $childEntityName =
+                $this->entityName(
+                    (string) $key
                 );
 
-            }
-
+            $this->processObject(
+                $childEntityName,
+                $value
+            );
         }
 
+
+        /*
+         * Add current entity row.
+         */
+
+        if (!empty($row)) {
+
+            $this->addRow(
+                $entityName,
+                $row
+            );
+        }
     }
 
+
+    /**
+     * Add one row to an entity.
+     */
+    private function addRow(
+        string $entityName,
+        array $row
+    ): void {
+
+        if (
+            !isset(
+                $this->entities[$entityName]
+            )
+        ) {
+
+            $this->entities[$entityName] = [];
+        }
+
+        $this->entities[$entityName][] =
+            $row;
+    }
+
+
+    /**
+     * Convert key to entity name.
+     */
+    private function entityName(
+        string $name
+    ): string {
+
+        $name = trim($name);
+
+        if ($name === '') {
+            return 'Data';
+        }
+
+        return ucfirst($name);
+    }
+
+
+    /**
+     * Determine whether array is a list.
+     */
     private function isList(
-
         array $array
-
     ): bool {
 
         if (
-
-            function_exists(
-
-                "array_is_list"
-
-            )
-
+            function_exists('array_is_list')
         ) {
 
-            return array_is_list(
-
-                $array
-
-            );
-
+            return array_is_list($array);
         }
 
-        return
-
-            array_keys($array)
-
-            ===
-
+        return array_keys($array) ===
             range(
-
                 0,
-
-                count($array)-1
-
+                count($array) - 1
             );
-
     }
 
+
+    /**
+     * Determine whether list contains objects.
+     */
+    private function isListOfObjects(
+        array $array
+    ): bool {
+
+        if (!$this->isList($array)) {
+            return false;
+        }
+
+        if (empty($array)) {
+            return false;
+        }
+
+        foreach ($array as $item) {
+
+            if (
+                !is_array($item) ||
+                $this->isList($item)
+            ) {
+
+                return false;
+            }
+        }
+
+        return true;
+    }
 }
+

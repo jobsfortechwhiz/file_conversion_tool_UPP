@@ -7,131 +7,231 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class ReadableExcelBuilder
 {
-
     public function build(
-
         array $json,
-
         string $outputFile
-
-    ): void
-    {
-
-        $spreadsheet =
-
-            new Spreadsheet();
+    ): void {
 
         /*
-        Remove default empty sheet
+        ============================================
+        CREATE WORKBOOK
+        ============================================
         */
 
-        $spreadsheet->removeSheetByIndex(0);
+        $spreadsheet =
+            new Spreadsheet();
+
 
         /*
-        Extract entities
+        Remove default worksheet.
+        */
+
+        $spreadsheet
+            ->removeSheetByIndex(0);
+
+
+        /*
+        ============================================
+        EXTRACT ENTITIES
+        ============================================
         */
 
         $extractor =
-
             new JsonEntityExtractor();
 
         $entities =
-
             $extractor->extract($json);
 
+
         /*
-        Worksheet writer
+        ============================================
+        DEBUG
+        ============================================
+        */
+
+        log_message(
+            'debug',
+            'Readable entities: ' .
+            implode(
+                ', ',
+                array_keys($entities)
+            )
+        );
+
+
+        /*
+        ============================================
+        WRITE EACH ENTITY AS A SHEET
+        ============================================
         */
 
         $writer =
-
             new WorksheetWriter();
 
-        foreach(
+        $usedSheetNames = [];
 
-            $entities as
 
-            $sheetName=>$rows
+        foreach (
+            $entities as $entityName => $rows
+        ) {
 
-        )
-        {
+            /*
+             * Skip entities with no rows.
+             */
 
-            if(empty($rows))
-            {
+            if (
+                empty($rows)
+            ) {
                 continue;
             }
 
-            $sheet =
 
+            /*
+             * Create valid Excel sheet name.
+             */
+
+            $sheetName =
+                preg_replace(
+                    '/[\\\\\/\?\*\[\]:]/',
+                    '',
+                    $entityName
+                );
+
+            if (
+                $sheetName === ''
+            ) {
+
+                $sheetName =
+                    'Sheet';
+            }
+
+
+            /*
+             * Excel worksheet names:
+             *
+             * maximum 31 characters.
+             */
+
+            $sheetName =
+                substr(
+                    $sheetName,
+                    0,
+                    31
+                );
+
+
+            /*
+             * Make name unique.
+             */
+
+            $originalName =
+                $sheetName;
+
+            $counter = 1;
+
+            while (
+                in_array(
+                    $sheetName,
+                    $usedSheetNames,
+                    true
+                )
+            ) {
+
+                $suffix =
+                    '_' .
+                    $counter;
+
+                $sheetName =
+                    substr(
+                        $originalName,
+                        0,
+                        31 -
+                        strlen($suffix)
+                    ) .
+                    $suffix;
+
+                $counter++;
+            }
+
+            $usedSheetNames[] =
+                $sheetName;
+
+
+            /*
+             * ====================================
+             * CREATE SHEET
+             * ====================================
+             */
+
+            $sheet =
                 $spreadsheet->createSheet();
 
             $sheet->setTitle(
-
-                substr(
-
-                    preg_replace(
-
-                        '/[\\\\\\/\\?\\*\\[\\]:]/',
-
-                        '',
-
-                        $sheetName
-
-                    ),
-
-                    0,
-
-                    31
-
-                )
-
+                $sheetName
             );
+
+
+            /*
+             * ====================================
+             * WRITE TABLE
+             * ====================================
+             */
 
             $writer->write(
-
                 $sheet,
-
                 $rows
-
             );
-
         }
+
 
         /*
-        Make first worksheet active
+        ============================================
+        NO DATA
+        ============================================
         */
 
-        if(
+        if (
+            $spreadsheet->getSheetCount() === 0
+        ) {
 
-            $spreadsheet
+            $sheet =
+                $spreadsheet->createSheet();
 
-            ->getSheetCount()
+            $sheet->setTitle(
+                'Readable'
+            );
 
-            >0
-
-        )
-        {
-
-            $spreadsheet
-
-            ->setActiveSheetIndex(0);
-
+            $sheet->setCellValue(
+                'A1',
+                'No readable data found.'
+            );
         }
 
+
+        /*
+        ============================================
+        FIRST SHEET ACTIVE
+        ============================================
+        */
+
+        $spreadsheet
+            ->setActiveSheetIndex(0);
+
+
+        /*
+        ============================================
+        SAVE
+        ============================================
+        */
+
         $xlsx =
-
             new Xlsx(
-
                 $spreadsheet
-
             );
 
         $xlsx->save(
-
             $outputFile
-
         );
-
     }
-
 }
+

@@ -4,41 +4,37 @@ namespace App\Modules\Text\Json\Common\Tabular;
 
 abstract class AbstractFlattenedBuilder
 {
-
     abstract protected function getExtension(): string;
 
     abstract protected function createWriter();
 
+
     public function build(
-
         array $json,
-
         string $outputFile
+    ): void {
 
-    ): void
-    {
-$flattener = new JsonFlattener();
+        $flattener =
+            new JsonFlattener();
 
-$rows = [
+        /*
+        IMPORTANT:
+        flatten() now returns multiple rows.
+        */
 
-    $flattener->flatten($json)
+        $rows =
+            $flattener->flatten(
+                $json
+            );
 
-];
+        $writer =
+            $this->createWriter();
 
-$writer =
-
-    $this->createWriter();
-
-$writer->write(
-
-    $outputFile,
-
-    "Flattened",
-
-    $rows
-
-);
-
+        $writer->write(
+            $outputFile,
+            "Flattened",
+            $rows
+        );
     }
-
 }
+

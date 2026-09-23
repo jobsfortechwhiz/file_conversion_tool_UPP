@@ -1471,35 +1471,96 @@ return $this->success(
 );
 }
 
+
 public function UnescapeJson(): ResponseInterface
 {
-    $payload = $this->request->getJSON(true);
+    /*
+    ============================================
+    GET REQUEST PAYLOAD
+    ============================================
+    */
 
-$request = new JsonUnescapeRequest(
-    $payload['content'] ?? ''
-);
+    $payload =
+        $this->request->getJSON(true);
 
-$service = new JsonUnescapeService();
 
-$result = $service->Unescape($request);
+    /*
+    ============================================
+    VALIDATE PAYLOAD
+    ============================================
+    */
 
-if (!$result->success) {
+    if (!is_array($payload)) {
 
-    return $this->error(
-        'Invalid JSON.',
-        $result->errors,
-        ResponseInterface::HTTP_UNPROCESSABLE_ENTITY
+        return $this->error(
+            'Request body must be valid JSON.',
+            [],
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+
+
+    /*
+    ============================================
+    CREATE DTO
+    ============================================
+    */
+
+    $request =
+        new JsonUnescapeRequest(
+            (string) (
+                $payload['content'] ?? ''
+            )
+        );
+
+
+    /*
+    ============================================
+    SERVICE
+    ============================================
+    */
+
+    $service =
+        new JsonUnescapeService();
+
+
+    $result =
+        $service->Unescape(
+            $request
+        );
+
+
+    /*
+    ============================================
+    ERROR
+    ============================================
+    */
+
+    if (!$result->success) {
+
+        return $this->error(
+            'JSON unescape failed.',
+            $result->errors,
+            ResponseInterface::HTTP_UNPROCESSABLE_ENTITY
+        );
+    }
+
+
+    /*
+    ============================================
+    SUCCESS
+    ============================================
+    */
+
+    return $this->success(
+        [
+            'unescapedContent' =>
+                $result->unescapedContent
+        ],
+        'JSON unescaped successfully.'
     );
-
 }
 
-return $this->success(
-    [
-        'UnescapedContent' => $result->UnescapedContent
-    ],
-    'JSON unescaped successfully.'
-);
-}
 
 public function jsonToXml()
 {
@@ -2643,68 +2704,156 @@ public function jsonToExcel()
 
 public function excelToJson()
 {
+    /*
+    ============================================
+    GET UPLOADED FILE
+    ============================================
+    */
 
-    $file=
+    $file =
+        $this->request->getFile('file');
 
-        $this->request->getFile("file");
 
-    if(!$file){
+    /*
+    ============================================
+    FILE MISSING
+    ============================================
+    */
+
+    if (!$file) {
 
         return $this->error(
-
-            "Excel file missing.",
-
+            'Excel file missing.',
             [],
-
             ResponseInterface::HTTP_BAD_REQUEST
-
         );
-
     }
 
-    $dto=
 
-        new ExcelToJsonRequest(
+    /*
+    ============================================
+    FILE INVALID
+    ============================================
+    */
 
-            $file
-
-        );
-
-    $operation=
-
-        new ExcelToJsonOperation();
-
-    $result=
-
-        $operation->execute($dto);
-
-    if(!$result->success){
+    if (!$file->isValid()) {
 
         return $this->error(
-
-            "JSON conversion failed.",
-
-            $result->errors,
-
+            'Uploaded file is invalid: ' .
+            $file->getErrorString(),
+            [],
             ResponseInterface::HTTP_BAD_REQUEST
-
         );
-
     }
 
-    return $this->success(
 
-        [
+    /*
+    ============================================
+    DEBUG
+    ============================================
+    */
 
-            "jsonContent"=>$result->jsonContent
-
-        ],
-
-        "JSON generated successfully."
-
+    log_message(
+        'debug',
+        'Excel file name: ' .
+        $file->getName()
     );
 
+    log_message(
+        'debug',
+        'Excel file temp path: ' .
+        $file->getTempName()
+    );
+
+    log_message(
+        'debug',
+        'Excel file extension: ' .
+        $file->getExtension()
+    );
+
+
+    /*
+    ============================================
+    DTO
+    ============================================
+    */
+
+    $dto =
+        new ExcelToJsonRequest(
+            $file
+        );
+
+
+    /*
+    ============================================
+    OPERATION
+    ============================================
+    */
+
+    $operation =
+        new ExcelToJsonOperation();
+
+
+    try {
+
+        $result =
+            $operation->execute(
+                $dto
+            );
+
+    } catch (\Throwable $e) {
+
+        log_message(
+            'error',
+            'Excel to JSON exception: ' .
+            $e->getMessage()
+        );
+
+        log_message(
+            'error',
+            $e->getTraceAsString()
+        );
+
+        return $this->error(
+            'Excel to JSON conversion failed: ' .
+            $e->getMessage(),
+            [],
+            ResponseInterface::HTTP_INTERNAL_SERVER_ERROR
+        );
+    }
+
+
+    /*
+    ============================================
+    OPERATION FAILED
+    ============================================
+    */
+
+    if (!$result->success) {
+
+        return $this->error(
+            'JSON conversion failed.',
+            $result->errors,
+            ResponseInterface::HTTP_BAD_REQUEST
+        );
+    }
+
+
+    /*
+    ============================================
+    SUCCESS
+    ============================================
+    */
+
+    return $this->success(
+        [
+            'jsonContent' =>
+                $result->jsonContent
+        ],
+        'JSON generated successfully.'
+    );
 }
+
 
 public function tsvToJson()
 {

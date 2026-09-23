@@ -11,209 +11,324 @@ use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 class FlattenedExcelBuilder
 {
     public function build(
-
         array $json,
-
         string $outputPath
-
     ): string {
 
-        $flattener = new JsonFlattener();
-
-        $formatter = new HeaderFormatter(
-
-            HeaderFormatter::MODE_FLATTENED
-
-        );
-
-        $row = $flattener->flatten(
-
-            $json
-
-        );
-
-        $spreadsheet = new Spreadsheet();
-
-        $sheet = $spreadsheet->getActiveSheet();
-
-        $sheet->setTitle("Flattened");
-
         /*
-        ----------------------------
-        HEADERS
-        ----------------------------
+        ============================================
+        FLATTEN JSON
+        ============================================
         */
 
-        $column = 1;
+        $flattener =
+            new JsonFlattener();
 
-        foreach (
+        /*
+        IMPORTANT:
+        flatten() now returns multiple rows.
 
-            array_keys($row) as $path
+        Example:
 
-        ) {
+        [
+            [
+                "location.country" => "India",
+                "organizations.name" => "GeeksforGeeks",
+                "organizations.type" => "Educational"
+            ],
+            [
+                "location.country" => "India",
+                "organizations.name" => "TechCorp",
+                "organizations.type" => "Technology"
+            ]
+        ]
+        */
+
+        $rows =
+            $flattener->flatten($json);
+
+
+        /*
+        ============================================
+        CREATE SPREADSHEET
+        ============================================
+        */
+
+        $spreadsheet =
+            new Spreadsheet();
+
+        $sheet =
+            $spreadsheet->getActiveSheet();
+
+        $sheet->setTitle(
+            "Flattened"
+        );
+
+
+        /*
+        ============================================
+        NO DATA
+        ============================================
+        */
+
+        if (empty($rows)) {
 
             $sheet->setCellValue(
-
-                Coordinate::stringFromColumnIndex(
-
-                    $column
-
-                ) . "1",
-
-                $formatter->format(
-
-                    $path
-
-                )
-
+                "A1",
+                "No data"
             );
 
-            $column++;
+            $writer =
+                new Xlsx($spreadsheet);
 
+            $writer->save(
+                $outputPath
+            );
+
+            return $outputPath;
         }
 
+
         /*
-        ----------------------------
-        VALUES
-        ----------------------------
+        ============================================
+        COLLECT ALL HEADERS
+        ============================================
         */
 
-        $column = 1;
+        $headers = [];
 
-        foreach (
+        foreach ($rows as $row) {
 
-            $row as $value
-
-        ) {
-
-            if (
-
-                is_array($value)
-
-            ) {
-
-                $value = json_encode(
-
-                    $value,
-
-                    JSON_UNESCAPED_UNICODE
-
-                );
-
+            if (!is_array($row)) {
+                continue;
             }
 
-            $sheet->setCellValue(
+            foreach (
+                array_keys($row)
+                as $path
+            ) {
 
+                if (
+                    !in_array(
+                        $path,
+                        $headers,
+                        true
+                    )
+                ) {
+
+                    $headers[] = $path;
+                }
+            }
+        }
+
+
+        /*
+        ============================================
+        HEADER FORMATTER
+        ============================================
+        */
+
+        $formatter =
+            new HeaderFormatter(
+                HeaderFormatter::MODE_FLATTENED
+            );
+
+
+        /*
+        ============================================
+        WRITE HEADERS
+        ============================================
+        */
+
+        $column = 1;
+
+        foreach ($headers as $path) {
+
+            $cell =
                 Coordinate::stringFromColumnIndex(
-
                     $column
+                ) . "1";
 
-                ) . "2",
-
-                $value
-
+            $sheet->setCellValue(
+                $cell,
+                $formatter->format($path)
             );
 
             $column++;
-
         }
 
+
         /*
-        ----------------------------
-        STYLE
-        ----------------------------
+        ============================================
+        WRITE DATA ROWS
+        ============================================
+        */
+
+        $excelRow = 2;
+
+        foreach ($rows as $row) {
+
+            $column = 1;
+
+            foreach ($headers as $header) {
+
+                $value =
+                    $row[$header] ?? "";
+
+                /*
+                Arrays become JSON text.
+                */
+
+                if (
+                    is_array($value) ||
+                    is_object($value)
+                ) {
+
+                    $value =
+                        json_encode(
+                            $value,
+                            JSON_UNESCAPED_UNICODE |
+                            JSON_UNESCAPED_SLASHES
+                        );
+                }
+
+                elseif (is_bool($value)) {
+
+                    $value =
+                        $value
+                        ? "true"
+                        : "false";
+                }
+
+                elseif ($value === null) {
+
+                    $value = "";
+                }
+
+                $cell =
+                    Coordinate::stringFromColumnIndex(
+                        $column
+                    ) .
+                    $excelRow;
+
+                $sheet->setCellValue(
+                    $cell,
+                    $value
+                );
+
+                $column++;
+            }
+
+            $excelRow++;
+        }
+
+
+        /*
+        ============================================
+        STYLE HEADER
+        ============================================
         */
 
         $highestColumn =
-
             Coordinate::stringFromColumnIndex(
-
-                count($row)
-
+                count($headers)
             );
 
-        $sheet->getStyle(
+        $sheet
+            ->getStyle(
+                "A1:" .
+                $highestColumn .
+                "1"
+            )
+            ->applyFromArray([
 
-            "A1:" . $highestColumn . "1"
+                "font" => [
+                    "bold" => true
+                ],
 
-        )->applyFromArray([
+                "fill" => [
+                    "fillType" =>
+                        Fill::FILL_SOLID,
 
-            "font"=>[
-                "bold"=>true
-            ],
+                    "startColor" => [
+                        "rgb" => "D9EAD3"
+                    ]
+                ],
 
-            "fill"=>[
-                "fillType"=>Fill::FILL_SOLID,
-                "startColor"=>[
-                    "rgb"=>"D9EAD3"
+                "alignment" => [
+                    "horizontal" =>
+                        Alignment::HORIZONTAL_CENTER,
+
+                    "vertical" =>
+                        Alignment::VERTICAL_CENTER,
+
+                    "wrapText" => true
                 ]
-            ],
+            ]);
 
-            "alignment"=>[
-                "horizontal"=>
-
-                    Alignment::HORIZONTAL_CENTER
-            ]
-
-        ]);
 
         /*
-        Freeze first row
+        ============================================
+        FREEZE HEADER
+        ============================================
         */
 
         $sheet->freezePane(
-
             "A2"
-
         );
 
+
         /*
-        Auto size
+        ============================================
+        AUTO SIZE
+        ============================================
         */
 
         for (
-
             $i = 1;
-
-            $i <= count($row);
-
+            $i <= count($headers);
             $i++
-
         ) {
 
             $sheet
-
                 ->getColumnDimension(
-
                     Coordinate::stringFromColumnIndex(
-
                         $i
-
                     )
-
                 )
-
                 ->setAutoSize(true);
-
         }
 
+
         /*
-        Save
+        ============================================
+        FILTER
+        ============================================
         */
 
-        $writer = new Xlsx(
-
-            $spreadsheet
-
+        $sheet->setAutoFilter(
+            "A1:" .
+            $highestColumn .
+            ($excelRow - 1)
         );
 
+
+        /*
+        ============================================
+        SAVE
+        ============================================
+        */
+
+        $writer =
+            new Xlsx(
+                $spreadsheet
+            );
+
         $writer->save(
-
             $outputPath
-
         );
 
         return $outputPath;
-
     }
 }
+

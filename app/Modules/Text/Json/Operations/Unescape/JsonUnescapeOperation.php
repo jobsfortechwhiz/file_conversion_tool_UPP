@@ -6,58 +6,195 @@ use App\Modules\Text\Json\Operations\Unescape\DTO\JsonUnescapeRequest;
 use App\Modules\Text\Json\Operations\Unescape\DTO\JsonUnescapeResult;
 use App\Modules\Text\Json\Operations\Unescape\Validators\JsonUnescapeValidator;
 
-class JsonUnescapeOperation 
+class JsonUnescapeOperation
 {
     private JsonUnescapeValidator $validator;
 
     public function __construct()
     {
-        $this->validator = new JsonUnescapeValidator();
+        $this->validator =
+            new JsonUnescapeValidator();
     }
 
- public function execute(JsonUnescapeRequest $request): JsonUnescapeResult
-{
-    $content = trim($request->content);
 
-    /*
-     * Already normal JSON
-     * (idempotent)
-     */
+    public function execute(
+        JsonUnescapeRequest $request
+    ): JsonUnescapeResult {
 
-    $normalErrors = $this->validator->validate($content);
+        $content =
+            trim($request->content);
 
-    if (empty($normalErrors)) {
+
+        /*
+        ============================================
+        EMPTY INPUT
+        ============================================
+        */
+
+        if ($content === '') {
+
+            return new JsonUnescapeResult(
+                success: false,
+                unescapedContent: '',
+                errors: [
+                    'JSON content cannot be empty.'
+                ]
+            );
+        }
+
+
+        /*
+        ============================================
+        CASE 1
+        NORMAL JSON
+        ============================================
+        */
+
+        $decoded =
+            json_decode(
+                $content,
+                true
+            );
+
+
+        if (
+            json_last_error() === JSON_ERROR_NONE
+        ) {
+
+            /*
+             * If the input itself is a JSON string
+             * containing JSON, decode it one more time.
+             *
+             * Example:
+             *
+             * "{\"name\":\"Alice\"}"
+             *
+             * becomes:
+             *
+             * {"name":"Alice"}
+             */
+
+            if (is_string($decoded)) {
+
+                $innerJson =
+                    trim($decoded);
+
+                $innerDecoded =
+                    json_decode(
+                        $innerJson,
+                        true
+                    );
+
+                if (
+                    json_last_error() === JSON_ERROR_NONE
+                ) {
+
+                    return new JsonUnescapeResult(
+                        success: true,
+                        unescapedContent:
+                            $this->prettyPrint(
+                                $innerDecoded
+                            ),
+                        errors: []
+                    );
+                }
+            }
+
+
+            /*
+             * Already valid JSON.
+             */
+
+            return new JsonUnescapeResult(
+                success: true,
+                unescapedContent:
+                    $this->prettyPrint(
+                        $decoded
+                    ),
+                errors: []
+            );
+        }
+
+
+        /*
+        ============================================
+        CASE 2
+        ESCAPED JSON
+        ============================================
+        */
+
+        $unescaped =
+            stripslashes($content);
+
+
+        /*
+        Validate the unescaped content.
+        */
+
+        $decoded =
+            json_decode(
+                $unescaped,
+                true
+            );
+
+
+        if (
+            json_last_error() !== JSON_ERROR_NONE
+        ) {
+
+            return new JsonUnescapeResult(
+                success: false,
+                unescapedContent: '',
+                errors: [
+                    json_last_error_msg()
+                ]
+            );
+        }
+
+
+        /*
+        ============================================
+        SUCCESS
+        ============================================
+        */
 
         return new JsonUnescapeResult(
             success: true,
-            UnescapedContent: $content,
+            unescapedContent:
+                $this->prettyPrint(
+                    $decoded
+                ),
             errors: []
         );
-
     }
+
 
     /*
-     * Try unescaping
-     */
+    ============================================
+    PRETTY PRINT JSON
+    ============================================
+    */
 
-    $unescaped = stripslashes($content);
+    private function prettyPrint(
+        mixed $data
+    ): string {
 
-    $errors = $this->validator->validate($unescaped);
+        $json =
+            json_encode(
+                $data,
+                JSON_PRETTY_PRINT |
+                JSON_UNESCAPED_UNICODE |
+                JSON_UNESCAPED_SLASHES
+            );
 
-    if (! empty($errors)) {
 
-        return new JsonUnescapeResult(
-            success: false,
-            UnescapedContent: '',
-            errors: $errors
-        );
+        if ($json === false) {
 
+            return '';
+        }
+
+
+        return $json;
     }
+}
 
-    return new JsonUnescapeResult(
-        success: true,
-        UnescapedContent: $unescaped,
-        errors: []
-    );
-}
-}

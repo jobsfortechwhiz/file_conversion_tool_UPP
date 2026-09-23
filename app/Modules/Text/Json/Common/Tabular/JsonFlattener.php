@@ -4,94 +4,309 @@ namespace App\Modules\Text\Json\Common\Tabular;
 
 class JsonFlattener
 {
-
+    /**
+     * Flatten JSON into multiple rows.
+     *
+     * Arrays of objects become multiple rows.
+     *
+     * Example:
+     *
+     * organizations:
+     * [
+     *     {"name": "A", "type": "X"},
+     *     {"name": "B", "type": "Y"}
+     * ]
+     *
+     * becomes:
+     *
+     * organizations.name | organizations.type
+     * A                  | X
+     * B                  | Y
+     */
     public function flatten(array $json): array
     {
-        $row = [];
-
-        $this->walk(
-
+        return $this->flattenNode(
             $json,
-
-            "",
-
-            $row
-
+            ""
         );
-
-        return $row;
     }
 
-    private function walk(
 
+    /**
+     * Flatten one node.
+     */
+    private function flattenNode(
         mixed $value,
-
-        string $path,
-
-        array &$row
-
-    ): void {
+        string $path
+    ): array {
 
         /*
+        --------------------------------------------
         Primitive
+        --------------------------------------------
         */
 
-        if (
+        if (!is_array($value)) {
 
-            !is_array($value)
-
-        ) {
-
-            $row[$path] = $value;
-
-            return;
+            return [
+                [
+                    $path => $value
+                ]
+            ];
         }
 
+
         /*
+        --------------------------------------------
         Empty array
+        --------------------------------------------
         */
 
-        if (
+        if (empty($value)) {
 
-            $value === []
-
-        ) {
-
-            $row[$path] = [];
-
-            return;
+            return [
+                [
+                    $path => ""
+                ]
+            ];
         }
 
+
         /*
-        Traverse
+        --------------------------------------------
+        List
+        --------------------------------------------
         */
 
-        foreach (
+        if ($this->isList($value)) {
 
-            $value as $key => $child
+            /*
+            List of objects:
+            
+            [
+                {"name": "A"},
+                {"name": "B"}
+            ]
 
-        ) {
+            => multiple rows
+            */
+
+            if ($this->isListOfObjects($value)) {
+
+                $rows = [];
+
+                foreach ($value as $item) {
+
+                    $itemRows =
+                        $this->flattenNode(
+                            $item,
+                            $path
+                        );
+
+                    $rows = array_merge(
+                        $rows,
+                        $itemRows
+                    );
+                }
+
+                return $rows;
+            }
+
+
+            /*
+            ----------------------------------------
+            List of primitive values
+            ----------------------------------------
+
+            Example:
+
+            skills:
+            [
+                "Python",
+                "JavaScript",
+                "SQL"
+            ]
+
+            Keep them as one JSON value in the
+            current row rather than creating:
+
+            skills.0
+            skills.1
+            skills.2
+            */
+
+            return [
+                [
+                    $path =>
+                        json_encode(
+                            $value,
+                            JSON_UNESCAPED_UNICODE |
+                            JSON_UNESCAPED_SLASHES
+                        )
+                ]
+            ];
+        }
+
+
+        /*
+        --------------------------------------------
+        Object
+        --------------------------------------------
+        */
+
+        $rows = [
+            []
+        ];
+
+        foreach ($value as $key => $child) {
 
             $newPath =
-
                 $path === ""
-
-                ? (string)$key
-
+                ? (string) $key
                 : $path . "." . $key;
 
-            $this->walk(
+            $childRows =
+                $this->flattenNode(
+                    $child,
+                    $newPath
+                );
 
-                $child,
+            /*
+            Merge child rows with existing rows.
+            */
 
-                $newPath,
-
-                $row
-
-            );
-
+            $rows =
+                $this->combineRows(
+                    $rows,
+                    $childRows
+                );
         }
 
+        return $rows;
     }
 
+
+    /**
+     * Combine two row sets.
+     *
+     * If one side contains multiple rows,
+     * the rows are combined so that values
+     * from the object are repeated where
+     * appropriate.
+     */
+    private function combineRows(
+        array $leftRows,
+        array $rightRows
+    ): array {
+
+        /*
+        If either side has no rows.
+        */
+
+        if (empty($leftRows)) {
+            return $rightRows;
+        }
+
+        if (empty($rightRows)) {
+            return $leftRows;
+        }
+
+
+        /*
+        If both sides contain one row,
+        simply merge them.
+        */
+
+        if (
+            count($leftRows) === 1 &&
+            count($rightRows) === 1
+        ) {
+
+            return [
+                array_merge(
+                    $leftRows[0],
+                    $rightRows[0]
+                )
+            ];
+        }
+
+
+        /*
+        Multiple rows.
+        
+        Create combinations.
+        */
+
+        $result = [];
+
+        foreach ($leftRows as $left) {
+
+            foreach ($rightRows as $right) {
+
+                $result[] =
+                    array_merge(
+                        $left,
+                        $right
+                    );
+            }
+        }
+
+        return $result;
+    }
+
+
+    /**
+     * Is sequential array?
+     */
+    private function isList(
+        array $array
+    ): bool {
+
+        if (
+            function_exists(
+                "array_is_list"
+            )
+        ) {
+
+            return array_is_list($array);
+        }
+
+        return
+            array_keys($array) ===
+            range(
+                0,
+                count($array) - 1
+            );
+    }
+
+
+    /**
+     * Is this a list of objects?
+     */
+    private function isListOfObjects(
+        array $array
+    ): bool {
+
+        if (!$this->isList($array)) {
+            return false;
+        }
+
+        if (empty($array)) {
+            return false;
+        }
+
+        foreach ($array as $item) {
+
+            if (
+                !is_array($item) ||
+                $this->isList($item)
+            ) {
+
+                return false;
+            }
+        }
+
+        return true;
+    }
 }
+

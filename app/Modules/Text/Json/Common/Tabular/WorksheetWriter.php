@@ -3,230 +3,272 @@
 namespace App\Modules\Text\Json\Common\Tabular;
 
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 
 class WorksheetWriter
 {
-
     public function write(
-
         Worksheet $sheet,
-
         array $rows
+    ): void {
 
-    ): void
-    {
-
-        if(empty($rows))
-        {
+        if (empty($rows)) {
             return;
         }
 
+
         /*
-        ----------------------------
-        Build Header List
-        ----------------------------
+        ============================================
+        FIND ALL COLUMNS
+        ============================================
         */
 
-        $headers=[];
+        $headers = [];
 
-        foreach($rows as $row)
-        {
-            foreach($row as $key=>$value)
-            {
-                $headers[$key]=$key;
+        foreach ($rows as $row) {
+
+            if (!is_array($row)) {
+                continue;
+            }
+
+            foreach (
+                array_keys($row)
+                as $header
+            ) {
+
+                if (
+                    !in_array(
+                        $header,
+                        $headers,
+                        true
+                    )
+                ) {
+
+                    $headers[] =
+                        $header;
+                }
             }
         }
 
-        $headers=array_values($headers);
+
+        if (empty($headers)) {
+            return;
+        }
+
 
         /*
-        ----------------------------
-        Write Header
-        ----------------------------
+        ============================================
+        WRITE HEADER
+        ============================================
         */
 
-        foreach($headers as $index=>$header)
-        {
+        foreach (
+            $headers as $index => $header
+        ) {
 
-            $column=
-
+            $column =
                 Coordinate::stringFromColumnIndex(
-
-                    $index+1
-
+                    $index + 1
                 );
 
             $sheet->setCellValue(
-
-                $column."1",
-
-                ucwords(
-
-                    str_replace(
-
-                        "_",
-
-                        " ",
-
-                        $header
-
-                    )
-
+                $column . '1',
+                $this->formatHeader(
+                    $header
                 )
-
             );
-
         }
 
-        /*
-        ----------------------------
-        Header Style
-        ----------------------------
-        */
-
-        $highestColumn=
-
-            Coordinate::stringFromColumnIndex(
-
-                count($headers)
-
-            );
-
-        $sheet->getStyle(
-
-            "A1:".$highestColumn."1"
-
-        )->applyFromArray([
-
-            "font"=>[
-                "bold"=>true
-            ],
-
-            "fill"=>[
-                "fillType"=>Fill::FILL_SOLID,
-                "startColor"=>[
-                    "rgb"=>"CFE2F3"
-                ]
-            ],
-
-            "alignment"=>[
-                "horizontal"=>Alignment::HORIZONTAL_CENTER,
-                "vertical"=>Alignment::VERTICAL_CENTER
-            ],
-
-            "borders"=>[
-                "allBorders"=>[
-                    "borderStyle"=>Border::BORDER_THIN
-                ]
-            ]
-
-        ]);
 
         /*
-        ----------------------------
-        Data Rows
-        ----------------------------
+        ============================================
+        WRITE ROWS
+        ============================================
         */
 
-        $rowIndex=2;
+        $excelRow = 2;
 
-        foreach($rows as $row)
-        {
+        foreach ($rows as $row) {
 
-            foreach($headers as $index=>$header)
-            {
+            foreach (
+                $headers as $index => $header
+            ) {
 
-                $column=
-
+                $column =
                     Coordinate::stringFromColumnIndex(
-
-                        $index+1
-
+                        $index + 1
                     );
 
-                $value=
+                $value =
+                    $row[$header] ?? '';
 
-                    $row[$header] ?? "";
 
-                if(is_bool($value))
-                {
-                    $value=$value ? "TRUE" : "FALSE";
+                /*
+                 * Arrays become JSON text.
+                 */
+
+                if (is_array($value)) {
+
+                    $value =
+                        json_encode(
+                            $value,
+                            JSON_UNESCAPED_UNICODE |
+                            JSON_UNESCAPED_SLASHES
+                        );
                 }
 
-                elseif(is_array($value))
-                {
-                    $value=json_encode(
 
-                        $value,
+                /*
+                 * Boolean.
+                 */
 
-                        JSON_UNESCAPED_UNICODE
+                elseif (is_bool($value)) {
 
-                    );
+                    $value =
+                        $value
+                        ? 'true'
+                        : 'false';
                 }
+
+
+                /*
+                 * Null.
+                 */
+
+                elseif ($value === null) {
+
+                    $value = '';
+                }
+
+
+                /*
+                 * Write cell.
+                 */
 
                 $sheet->setCellValue(
-
-                    $column.$rowIndex,
-
+                    $column . $excelRow,
                     $value
-
                 );
-
             }
 
-            $rowIndex++;
-
+            $excelRow++;
         }
 
+
         /*
-        ----------------------------
-        Auto Size
-        ----------------------------
+        ============================================
+        HEADER STYLE
+        ============================================
         */
 
-        foreach($headers as $index=>$header)
-        {
+        $lastColumn =
+            Coordinate::stringFromColumnIndex(
+                count($headers)
+            );
 
-            $sheet
+        $sheet
+            ->getStyle(
+                'A1:' .
+                $lastColumn .
+                '1'
+            )
+            ->applyFromArray([
 
-                ->getColumnDimension(
+                'font' => [
+                    'bold' => true
+                ],
 
-                    Coordinate::stringFromColumnIndex(
+                'fill' => [
+                    'fillType' =>
+                        Fill::FILL_SOLID,
 
-                        $index+1
+                    'startColor' => [
+                        'rgb' => 'D9EAD3'
+                    ]
+                ],
 
-                    )
+                'alignment' => [
 
-                )
+                    'horizontal' =>
+                        Alignment::HORIZONTAL_CENTER,
 
-                ->setAutoSize(true);
+                    'vertical' =>
+                        Alignment::VERTICAL_CENTER,
 
-        }
+                    'wrapText' => true
+                ]
+            ]);
+
 
         /*
-        ----------------------------
-        Freeze Header
-        ----------------------------
+        ============================================
+        FREEZE HEADER
+        ============================================
         */
 
-        $sheet->freezePane("A2");
+        $sheet->freezePane(
+            'A2'
+        );
+
 
         /*
-        ----------------------------
-        Autofilter
-        ----------------------------
+        ============================================
+        AUTO FILTER
+        ============================================
         */
 
         $sheet->setAutoFilter(
-
-            "A1:".$highestColumn.($rowIndex-1)
-
+            'A1:' .
+            $lastColumn .
+            ($excelRow - 1)
         );
 
+
+        /*
+        ============================================
+        AUTO SIZE
+        ============================================
+        */
+
+        for (
+            $i = 1;
+            $i <= count($headers);
+            $i++
+        ) {
+
+            $sheet
+                ->getColumnDimension(
+                    Coordinate::stringFromColumnIndex(
+                        $i
+                    )
+                )
+                ->setAutoSize(true);
+        }
     }
 
+
+    /**
+     * Convert:
+     *
+     * created_at
+     *
+     * into:
+     *
+     * Created At
+     */
+    private function formatHeader(
+        string $header
+    ): string {
+
+        return ucwords(
+            str_replace(
+                '_',
+                ' ',
+                $header
+            )
+        );
+    }
 }
+
