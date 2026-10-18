@@ -13,7 +13,6 @@
         "php": "^8.2",
         "apache/avro": "^1.12",
         "codeigniter4/framework": "^4.7",
-        "mongodb/mongodb": "^2.3",
         "phpoffice/phpspreadsheet": "^5.9",
         "symfony/yaml": "^8.1"
     },
